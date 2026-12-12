@@ -1,0 +1,20 @@
+[
+  {
+    "log_index": 0,
+    "timestamp": "2026-12-12T18:43:25Z",
+    "asset_id": "CC-ASSET-83815F4B1B14",
+    "event_type": "registration",
+    "manifest_sha256": "6b6e386a16a606269947984da17a91cddef649234e55a7ebbc899090a848739b",
+    "prev_entry_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_hash": "2c7394f0d51d2856ec8ef01e06b78eb6bfc5d5e6e7a0ff5e86256b7a1cba02ec"
+  },
+  {
+    "log_index": 1,
+    "timestamp": "2026-12-12T18:43:25Z",
+    "asset_id": "CC-ASSET-8F2EAB17666B",
+    "event_type": "registration",
+    "manifest_sha256": "74e99d5de9cb778edd44c52591579a1eda3ffdf9a36db46a82973fc864a47916",
+    "prev_entry_hash": "2c7394f0d51d2856ec8ef01e06b78eb6bfc5d5e6e7a0ff5e86256b7a1cba02ec",
+    "entry_hash": "15b3f4dc8a94d5f9e2836fe6c7a7ef41c4895a0e8bf72d475351a8d118bf6eec"
+  }
+]

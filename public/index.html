@@ -1,0 +1,2476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContinuityChain — Provenance &amp; Rights Ledger for AI Cinema</title>
+  <meta name="description" content="Provenance &amp; Rights Ledger for AI Cinema — Cloud Dynasty" />
+  <meta property="og:title" content="ContinuityChain" />
+  <meta property="og:description" content="Provenance &amp; Rights Ledger for AI Cinema — Cloud Dynasty" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-infinite: #030509;
+      --bg-navy: #0b111e;
+      --bg-card: #101829;
+      --border: #1e293b;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --blue: #3b82f6;
+      --text-main: #f4f3ef;
+      --text-muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #111c33 0%, var(--bg-infinite) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(3, 5, 9, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+    .brand span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .key-badge {
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-navy);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .key-badge strong { color: var(--gold); }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .asset-item {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .asset-item:hover, .asset-item.selected {
+      border-color: var(--gold);
+    }
+    .asset-id {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .asset-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 4px 0;
+      word-break: break-word;
+    }
+    .asset-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .status-VERIFIED { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+    .status-VERIFIED_WITH_WARNINGS { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .status-FAILED, .status-INVALID { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .notice {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="url"], input[type="search"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--bg-infinite);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input[type="file"] {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .btn {
+      background: var(--gold);
+      color: #030509;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre {
+      background: var(--bg-infinite);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-height: 420px;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kv {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kv .k { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .kv .v { font-size: 13px; margin-top: 4px; word-break: break-all; }
+    .qr-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 12px;
+    }
+    .qr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      flex: 1 1 220px;
+    }
+    .qr-card img {
+      width: 180px;
+      height: 180px;
+      border-radius: 6px;
+      background: #fff;
+      padding: 6px;
+    }
+    .hidden { display: none !important; }
+    .timeline {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      margin: 10px 0 18px;
+    }
+    .timeline-item {
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .timeline-item small { color: var(--text-muted); display: block; }
+    .lineage-svg-wrap {
+      background: var(--bg-infinite);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .lineage-node { cursor: pointer; }
+    .lineage-node:hover rect { stroke: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 class="serif">ContinuityChain</h1>
+        <span>Provenance &amp; Rights Ledger for AI Cinema · Cloud Dynasty</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div id="api-key-wrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
+          <input id="api-key-input" type="password" placeholder="Registry API Key" style="width:170px; padding:6px 10px; background:var(--bg-navy); border:1px solid var(--border); border-radius:6px; color:var(--text-main); font-size:12px;" />
+        </div>
+        <button id="auth-signin-btn" class="btn-secondary" type="button" style="font-size:12px; padding:6px 10px;">Studio Sign-In</button>
+        <div id="auth-user-wrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
+          <span id="auth-user-name" class="mono" style="font-size:12px; color:var(--gold);"></span>
+          <button id="auth-sync-btn" class="btn-secondary" type="button" style="font-size:11px; padding:5px 9px;">Sync Cloud</button>
+          <button id="auth-signout-btn" class="btn-secondary" type="button" style="font-size:11px; padding:5px 9px;">Sign Out</button>
+        </div>
+        <button id="pubkey-btn" class="key-badge mono" type="button" title="Inspect Registry Ed25519 Public Key">
+          Key ID: <strong id="key-id-label">loading...</strong>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="panel-title" style="margin:0;">Registry Ledger</h2>
+        <button id="refresh-btn" class="btn-secondary" type="button">Refresh</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input id="asset-search" type="search" placeholder="Search ID, file, model..." style="flex:1; padding:7px 10px; font-size:12px;" />
+        <select id="asset-filter" style="width:110px; padding:7px 8px; font-size:12px;">
+          <option value="">All</option>
+          <option value="declared">declared</option>
+          <option value="licensed">licensed</option>
+          <option value="verified">verified</option>
+          <option value="disputed">disputed</option>
+        </select>
+      </div>
+      <div id="asset-list" class="asset-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="inspect" type="button">Inspect &amp; Verify</button>
+        <button class="tab-btn" data-tab="register" type="button">Register Asset</button>
+        <button class="tab-btn" data-tab="standalone" type="button">Standalone Verify</button>
+        <button class="tab-btn" data-tab="qr" type="button">QR &amp; Public Payload</button>
+        <button class="tab-btn" data-tab="log" type="button">Transparency Log</button>
+        <button class="tab-btn" data-tab="pubkey" type="button">Keyring &amp; Keys</button>
+        <button class="tab-btn" data-tab="studio" type="button">Studio Ops</button>
+      </div>
+
+      <div class="notice">
+        <strong>Security Principle:</strong> Hash proves file integrity. Ed25519 signature proves the manifest was not altered. Rights status (<span class="mono">declared</span>) reflects registrant claims and is not independent legal proof of copyright ownership.
+      </div>
+
+      <div id="disclosure-secret-box" class="notice hidden" style="border-color:rgba(34,197,94,0.5); background:rgba(34,197,94,0.1); color:#dcfce7;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+          <strong>One-Time Selective Prompt Disclosure Secret (Save Now — Not Stored on Server)</strong>
+          <button id="dismiss-secret-btn" class="btn-secondary" type="button" style="padding:4px 8px; font-size:11px;">Dismiss</button>
+        </div>
+        <div class="mono" style="font-size:12px; word-break:break-all; line-height:1.5;">
+          <div>Asset: <span id="sec-asset-id"></span></div>
+          <div>Salt (hex): <span id="sec-salt" style="color:var(--gold);"></span></div>
+          <div>HMAC-SHA256 Commitment: <span id="sec-commitment"></span></div>
+        </div>
+        <div style="margin-top:8px;">
+          <button id="copy-secret-btn" class="btn-secondary" type="button" style="padding:5px 10px; font-size:11px;">Copy Salt</button>
+        </div>
+      </div>
+
+      <!-- TAB: INSPECT & VERIFY -->
+      <div id="tab-inspect">
+        <div id="inspect-empty" style="color:var(--text-muted); font-size:14px;">Select an asset from the registry to inspect its manifest and verify cryptographic integrity.</div>
+        <div id="inspect-content" class="hidden">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+            <div>
+              <div id="insp-id" class="asset-id mono"></div>
+              <h3 id="insp-name" style="margin:4px 0 0; font-size:18px;"></h3>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span id="insp-status" class="status-pill"></span>
+              <button id="verify-stored-btn" class="btn" type="button">Re-Verify Stored</button>
+              <button id="download-manifest-btn" class="btn-secondary" type="button">Manifest JSON</button>
+              <button id="export-c2pa-btn" class="btn-secondary" type="button">C2PA Export</button>
+              <button id="export-bundle-btn" class="btn-secondary" type="button">Offline Bundle</button>
+              <button id="export-png-btn" class="btn-secondary hidden" type="button">Provenance PNG</button>
+            </div>
+          </div>
+
+          <div id="verify-alerts"></div>
+
+          <div class="kv-list">
+            <div class="kv"><div class="k">SHA-256 Hash</div><div id="insp-hash" class="v mono"></div></div>
+            <div class="kv"><div class="k">Creator, License &amp; AI Policy</div><div id="insp-rights" class="v"></div></div>
+            <div class="kv"><div class="k">AI Model / LoRA</div><div id="insp-model" class="v"></div></div>
+            <div class="kv"><div class="k">Parent Assets</div><div id="insp-parents" class="v mono"></div></div>
+          </div>
+
+          <div id="insp-trust-box" class="kv-list hidden"></div>
+          <div id="insp-compat-box" class="hidden"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; margin-bottom:8px; flex-wrap:wrap;">
+            <h4 class="panel-title" style="margin:0;">Multi-Hop Provenance Lineage Graph</h4>
+            <span id="lineage-chain-badge" class="mono" style="font-size:12px; color:var(--text-muted);"></span>
+          </div>
+          <div id="lineage-graph-wrap" class="lineage-svg-wrap hidden"></div>
+          <div id="insp-lineage" class="kv-list"></div>
+
+          <h4 class="panel-title" style="margin-top:16px;">Provenance Timeline</h4>
+          <div id="insp-timeline" class="timeline"></div>
+
+          <h4 class="panel-title">Append Provenance Event &amp; Re-Sign</h4>
+          <form id="event-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:18px;">
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="evt-type">Event Type</label>
+                <select id="evt-type">
+                  <option value="modification">modification</option>
+                  <option value="license_change">license_change</option>
+                  <option value="transfer">transfer</option>
+                  <option value="rights_update">rights_update</option>
+                  <option value="audit">audit</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="evt-actor">Actor ID *</label>
+                <input id="evt-actor" type="text" required placeholder="dynasty-studio-01" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="evt-status">Update Rights Status (optional)</label>
+                <select id="evt-status">
+                  <option value="">-- Keep unchanged --</option>
+                  <option value="declared">declared</option>
+                  <option value="licensed">licensed</option>
+                  <option value="verified">verified</option>
+                  <option value="disputed">disputed</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="evt-desc">Event Description *</label>
+                <input id="evt-desc" type="text" required placeholder="Color grading pass approved for festival cut" />
+              </div>
+            </div>
+            <div id="evt-feedback" style="font-size:12px; margin-bottom:8px;"></div>
+            <button class="btn-secondary" type="submit">Append Event &amp; Re-Sign Manifest</button>
+          </form>
+
+          <h4 class="panel-title">RFC 3161 Trusted Timestamp Authority (TSA)</h4>
+          <form id="tsa-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:18px;">
+            <div class="grid-2">
+              <div class="field-group" style="margin-bottom:8px;">
+                <label for="tsa-url">TSA Endpoint URL (HTTPS, RFC 3161)</label>
+                <input id="tsa-url" type="url" required placeholder="https://freetsa.org/tsr" value="https://freetsa.org/tsr" />
+              </div>
+              <div class="field-group" style="margin-bottom:8px; display:flex; align-items:flex-end;">
+                <button class="btn-secondary" type="submit">Stamp Asset Hash (RFC 3161)</button>
+              </div>
+            </div>
+            <div id="tsa-feedback" style="font-size:12px; color:var(--text-muted);">Submits an ASN.1 DER TimeStampReq over the asset SHA-256 digest and binds the TSA receipt to the signed manifest.</div>
+          </form>
+
+          <h4 class="panel-title">Multi-Party Co-Signatures (Director / Legal / Contributor Attestations)</h4>
+          <div id="insp-cosign-list" class="kv-list"></div>
+          <form id="cosign-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:18px;">
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="cs-id">Co-Signer ID *</label>
+                <input id="cs-id" type="text" required placeholder="director-01" />
+              </div>
+              <div class="field-group">
+                <label for="cs-role">Role *</label>
+                <input id="cs-role" type="text" required placeholder="Director / Legal Clearance" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="cs-statement">Attestation Statement (optional)</label>
+              <input id="cs-statement" type="text" placeholder="Approved final theatrical color pass & contributor splits" />
+            </div>
+            <div class="field-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label for="cs-privkey" style="margin:0;">Co-Signer Ed25519 Private Key PEM (used in memory, never stored)</label>
+                <button id="cs-gen-key-btn" class="btn-secondary" type="button" style="padding:3px 8px; font-size:11px;">Generate Ephemeral Key</button>
+              </div>
+              <textarea id="cs-privkey" class="mono" style="min-height:76px;" placeholder="-----BEGIN PRIVATE KEY----- ..."></textarea>
+            </div>
+            <div id="cs-feedback" style="font-size:12px; margin-bottom:8px;"></div>
+            <button class="btn-secondary" type="submit">Co-Sign Manifest</button>
+          </form>
+
+          <h4 class="panel-title">Verify Against External / Modified File (WebCrypto SHA-256)</h4>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field-group">
+              <label for="verify-file-input">Select File to Hash-Check (Files &gt;2MB verified via local WebCrypto SHA-256)</label>
+              <input id="verify-file-input" type="file" />
+              <div id="verify-file-preview" class="mono" style="font-size:11px; color:var(--text-muted); margin-top:6px; word-break:break-all;"></div>
+            </div>
+            <div class="field-group">
+              <label for="verify-text-input">Or Paste Text Content / Simulate Tamper</label>
+              <textarea id="verify-text-input" placeholder="Paste file text to hash-check against manifest SHA-256..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+            <button id="verify-custom-btn" class="btn-secondary" type="button">Verify Custom File / Content</button>
+            <button id="tamper-manifest-btn" class="btn-secondary" type="button">Simulate Manifest Tamper</button>
+          </div>
+
+          <h4 class="panel-title">Selective Prompt Disclosure Verifier</h4>
+          <form id="prompt-verify-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:18px;">
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="pv-prompt">Candidate Plaintext Prompt *</label>
+                <textarea id="pv-prompt" required placeholder="Paste the disclosed prompt text..."></textarea>
+              </div>
+              <div class="field-group">
+                <label for="pv-salt">Disclosure Salt (64-char hex for HMAC-SHA256)</label>
+                <input id="pv-salt" type="text" class="mono" placeholder="Leave blank only for legacy unsalted SHA-256" />
+                <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+                  Verifies whether the plaintext prompt + salt matches <span class="mono">extra.prompt_commitment</span>.
+                </div>
+              </div>
+            </div>
+            <div id="pv-result" style="font-size:12px; margin-bottom:8px;"></div>
+            <button class="btn-secondary" type="submit">Verify Prompt Commitment</button>
+          </form>
+
+          <h4 class="panel-title">Signed Manifest JSON</h4>
+          <pre id="insp-json" class="mono"></pre>
+        </div>
+      </div>
+
+      <!-- TAB: REGISTER ASSET -->
+      <div id="tab-register" class="hidden">
+        <form id="register-form">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-file">Select Asset File (PNG/MP4 auto-extracts ComfyUI/A1111/XMP metadata)</label>
+              <input id="reg-file" type="file" />
+              <div id="reg-file-meta" class="mono" style="font-size:11px; color:var(--text-muted); margin-top:6px; word-break:break-all;"></div>
+              <div id="reg-dup-alert" class="notice hidden" style="margin-top:8px; margin-bottom:0; border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.1); color:#fde68a; font-size:12px;"></div>
+            </div>
+            <div class="field-group">
+              <label for="reg-filename">File Name (auto-filled from file)</label>
+              <input id="reg-filename" type="text" placeholder="scene_opening_shot.txt" />
+              <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
+                <input id="reg-hash-only" type="checkbox" style="width:auto;" />
+                <span>Hash-Only Mode (compute SHA-256 in browser; do not upload raw file bytes)</span>
+              </label>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="reg-text">Or Paste Asset Content (optional if file selected)</label>
+            <textarea id="reg-text" placeholder="Text or metadata payload representing the asset..."></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-creator">Creator ID *</label>
+              <input id="reg-creator" type="text" required placeholder="dynasty-studio-01" />
+            </div>
+            <div class="field-group">
+              <label for="reg-creator-name">Creator Display Name</label>
+              <input id="reg-creator-name" type="text" placeholder="Cloud Dynasty Studio" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-model">AI Model</label>
+              <input id="reg-model" type="text" placeholder="CinematicDiffusion-XL" />
+            </div>
+            <div class="field-group">
+              <label for="reg-model-version">Model Version</label>
+              <input id="reg-model-version" type="text" placeholder="2.1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-lora">LoRAs (comma-separated)</label>
+              <input id="reg-lora" type="text" placeholder="neon-noir-v3, anamorphic-lens" />
+            </div>
+            <div class="field-group">
+              <label for="reg-license">License Type</label>
+              <select id="reg-license">
+                <option value="all-rights-reserved">all-rights-reserved</option>
+                <option value="CC-BY-4.0">CC-BY-4.0</option>
+                <option value="CC-BY-SA-4.0">CC-BY-SA-4.0</option>
+                <option value="CC-BY-NC-4.0">CC-BY-NC-4.0</option>
+                <option value="CC0-1.0">CC0-1.0</option>
+                <option value="custom">custom</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-permissions">Usage Permissions (comma-separated)</label>
+              <input id="reg-permissions" type="text" placeholder="display, share, adapt-with-attribution" />
+            </div>
+            <div class="field-group">
+              <label for="reg-ai-policy">AI Training &amp; Mining Rights Policy (CAWG)</label>
+              <select id="reg-ai-policy">
+                <option value="">-- Unspecified --</option>
+                <option value="prohibited">prohibited (Opt-Out)</option>
+                <option value="licensed-only">licensed-only</option>
+                <option value="permitted">permitted</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-parents">Parent Asset IDs (comma-separated)</label>
+              <input id="reg-parents" type="text" placeholder="CC-ASSET-83815F4B1B14" />
+            </div>
+            <div class="field-group">
+              <label for="reg-contributors">Contributors (id:role[:share%], comma-separated)</label>
+              <input id="reg-contributors" type="text" placeholder="artist-02:compositor:30, sound-01:foley:20" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="reg-territory">Licensed Territory (comma-separated ISO codes or WORLDWIDE)</label>
+              <input id="reg-territory" type="text" placeholder="WORLDWIDE or US, EU, JP" />
+            </div>
+            <div class="field-group">
+              <label for="reg-expires">Rights / License Expiry (optional ISO date)</label>
+              <input id="reg-expires" type="text" placeholder="2028-12-31T23:59:59Z" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:4px;">
+                <input id="reg-consent" type="checkbox" style="width:auto;" />
+                <span>Likeness / Voice Consent Obtained &amp; Verified</span>
+              </label>
+            </div>
+            <div class="field-group">
+              <label for="reg-consent-ref">Consent / Release Reference ID</label>
+              <input id="reg-consent-ref" type="text" placeholder="REL-2026-TALENT-04" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="reg-settings">Generation Settings (JSON)</label>
+            <input id="reg-settings" type="text" placeholder='{"steps":40,"cfg_scale":7.0,"seed":424242}' />
+          </div>
+          <div class="field-group">
+            <label for="reg-prompt">Generation Prompt (optional — omit or redact for privacy)</label>
+            <textarea id="reg-prompt" placeholder="Ultra-wide cinematic establishing shot..."></textarea>
+            <label style="display:flex; align-items:center; gap:8px; margin-top:6px; cursor:pointer;">
+              <input id="reg-redact-prompt" type="checkbox" style="width:auto;" />
+              <span>Privacy Mode: Redact plaintext prompt and store Salted HMAC-SHA256 commitment only (returns one-time salt)</span>
+            </label>
+          </div>
+          <div id="reg-feedback" style="margin-bottom:10px; font-size:13px;"></div>
+          <button class="btn" type="submit">Hash, Sign &amp; Register Asset</button>
+        </form>
+      </div>
+
+      <!-- TAB: STANDALONE VERIFY -->
+      <div id="tab-standalone" class="hidden">
+        <form id="standalone-form">
+          <div class="field-group">
+            <label for="st-manifest">Signed Manifest JSON (auto-extracted if PNG embeds a ContinuityChain chunk)</label>
+            <textarea id="st-manifest" class="mono" style="min-height:150px;" placeholder='Paste any ContinuityChain manifest JSON here, or drop a Provenance PNG below...'></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="st-file">Optional Asset File (PNG with embedded manifest or large file WebCrypto SHA-256)</label>
+              <input id="st-file" type="file" />
+              <div id="st-file-preview" class="mono" style="font-size:11px; color:var(--text-muted); margin-top:6px; word-break:break-all;"></div>
+            </div>
+            <div class="field-group">
+              <label for="st-pubkey">Optional Public Key PEM (defaults to local keyring)</label>
+              <textarea id="st-pubkey" class="mono" placeholder="-----BEGIN PUBLIC KEY----- ..."></textarea>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="st-issuer-url">Or Federated Issuer Origin URL (resolves /.well-known/continuitychain-keys.json)</label>
+              <input id="st-issuer-url" type="url" placeholder="https://registry.studio.example" />
+            </div>
+            <div class="field-group">
+              <label for="st-wellknown-json">Or Paste Federated .well-known Keys Bundle JSON</label>
+              <textarea id="st-wellknown-json" class="mono" placeholder='{"keys":[...]}'></textarea>
+            </div>
+          </div>
+          <button class="btn" type="submit">Verify Standalone / Federated Manifest</button>
+        </form>
+        <div id="st-result" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- TAB: QR & PUBLIC PAYLOAD -->
+      <div id="tab-qr" class="hidden">
+        <div id="qr-empty" style="color:var(--text-muted); font-size:14px;">Select an asset from the registry to generate its verification QR codes and public payload.</div>
+        <div id="qr-content" class="hidden">
+          <div class="qr-box">
+            <div class="qr-card">
+              <div style="font-size:12px; color:var(--gold); margin-bottom:8px; font-weight:600;">Compact Payload QR</div>
+              <img id="qr-payload-img" alt="Payload QR Code" />
+              <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">Embeds signed verification summary JSON</div>
+            </div>
+            <div class="qr-card">
+              <div style="font-size:12px; color:var(--gold); margin-bottom:8px; font-weight:600;">Portal Verification URL QR</div>
+              <img id="qr-url-img" alt="URL QR Code" />
+              <div id="qr-url-text" class="mono" style="font-size:11px; color:var(--text-muted); margin-top:8px; word-break:break-all;"></div>
+            </div>
+          </div>
+          <h4 class="panel-title" style="margin-top:18px;">Public Verification Payload</h4>
+          <pre id="qr-payload-json" class="mono"></pre>
+        </div>
+      </div>
+
+      <!-- TAB: TRANSPARENCY LOG -->
+      <div id="tab-log" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <p style="font-size:13px; color:var(--text-muted); margin:0;">
+            Append-only SHA-256 hash-chained ledger of every registration and provenance event in this registry.
+          </p>
+          <button id="verify-log-btn" class="btn" type="button">Verify Chain Integrity</button>
+        </div>
+        <div id="log-audit-banner" class="kv-list"></div>
+        <div id="log-proof-box" class="hidden" style="margin-bottom:14px;"></div>
+        <div id="log-entries" class="timeline"></div>
+      </div>
+
+      <!-- TAB: REGISTRY KEY -->
+      <div id="tab-pubkey" class="hidden">
+        <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+          All manifests in this registry are signed using Ed25519 over canonical JSON (<span class="mono">sort_keys=True</span>, excluding <span class="mono">signature</span>). Historical rotated keys remain verifiable while revoked keys are rejected.
+        </p>
+        <div class="kv-list">
+          <div class="kv"><div class="k">Active Key ID</div><div id="pk-id" class="v mono"></div></div>
+          <div class="kv"><div class="k">Algorithm</div><div id="pk-alg" class="v mono">Ed25519</div></div>
+          <div class="kv"><div class="k">Federated Discovery</div><div class="v mono"><a href="/.well-known/continuitychain-keys.json" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">/.well-known/continuitychain-keys.json</a></div></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+          <button id="rotate-key-btn" class="btn-secondary" type="button">Rotate Signing Key</button>
+          <span id="key-action-fb" style="font-size:12px; color:var(--text-muted);"></span>
+        </div>
+        <h4 class="panel-title">Keyring History</h4>
+        <div id="keyring-list" class="kv-list"></div>
+        <h4 class="panel-title">Active Public Key (PEM)</h4>
+        <pre id="pk-pem" class="mono"></pre>
+      </div>
+
+      <!-- TAB: STUDIO OPS -->
+      <div id="tab-studio" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0; font-size:16px;">Registry-Wide Batch Audit &amp; Compliance</h3>
+            <div style="font-size:12px; color:var(--text-muted);">Verify every registered manifest, stored file hash, and transparency log link in one pass.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="run-batch-audit-btn" class="btn" type="button">Run Full Audit</button>
+            <button id="download-compliance-btn" class="btn-secondary" type="button">Download Compliance Report</button>
+          </div>
+        </div>
+        <div id="batch-audit-summary" class="kv-list"></div>
+        <div id="batch-audit-results" class="timeline" style="margin-bottom:20px;"></div>
+
+        <h4 class="panel-title">Batch Asset Registration (Studio Pipeline JSON)</h4>
+        <form id="batch-register-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:20px;">
+          <div class="field-group">
+            <label for="batch-items-json">JSON Array of Asset Payloads (up to 50 items per batch)</label>
+            <textarea id="batch-items-json" class="mono" style="min-height:120px;" placeholder='[{"fileName":"shot_01.txt","contentText":"Take 1","creatorId":"dynasty-studio-01","model":"Flux-Cinema","licenseType":"CC-BY-4.0","aiTrainingPolicy":"prohibited"}]'></textarea>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-secondary" type="submit">Register Batch</button>
+            <button id="batch-sample-btn" class="btn-secondary" type="button">Load Sample Shot Pack</button>
+          </div>
+          <div id="batch-reg-feedback" style="font-size:12px; margin-top:10px;"></div>
+        </form>
+
+        <h4 class="panel-title">Signed Outbound Webhooks (HMAC-SHA256)</h4>
+        <div id="webhook-secret-box" class="notice hidden" style="border-color:rgba(34,197,94,0.5); background:rgba(34,197,94,0.1); color:#dcfce7;">
+          <strong>One-Time Webhook Signing Secret (Save Now — Masked After Creation):</strong>
+          <div id="webhook-secret-val" class="mono" style="margin-top:4px; word-break:break-all; color:var(--gold);"></div>
+        </div>
+        <form id="webhook-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:14px;">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="wh-url">HTTPS Endpoint URL *</label>
+              <input id="wh-url" type="url" required placeholder="https://pipeline.studio.example/webhooks/continuitychain" />
+            </div>
+            <div class="field-group">
+              <label for="wh-desc">Description</label>
+              <input id="wh-desc" type="text" placeholder="Render farm MAM sync" />
+            </div>
+          </div>
+          <div id="wh-feedback" style="font-size:12px; margin-bottom:8px;"></div>
+          <button class="btn-secondary" type="submit">Register Signed Webhook</button>
+        </form>
+        <div id="webhook-list" class="kv-list"></div>
+
+        <h4 class="panel-title" style="margin-top:20px;">Visual Similarity Search (PNG Perceptual dHash)</h4>
+        <form id="similarity-form" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:12px;">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="sim-file">Upload Query PNG (detects cropped / re-encoded matches)</label>
+              <input id="sim-file" type="file" accept="image/png,.png" />
+            </div>
+            <div class="field-group">
+              <label for="sim-dhash">Or Paste 16-char Hex dHash (max Hamming distance 16)</label>
+              <input id="sim-dhash" type="text" class="mono" placeholder="a1b2c3d4e5f60718" />
+            </div>
+          </div>
+          <button class="btn-secondary" type="submit">Search Similar PNG Assets</button>
+        </form>
+        <div id="sim-results" class="kv-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const HASH_ONLY_AUTO_BYTES = 2 * 1024 * 1024;
+    const state = {
+      assets: [],
+      selectedId: null,
+      selectedManifest: null,
+      pubkey: null,
+      regFileHash: null,
+      regFileSize: null,
+      verifyFileHash: null,
+      stFileHash: null,
+      lastSalt: '',
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      const apiKey = $('api-key-input')?.value?.trim();
+      if (apiKey) headers['X-API-Key'] = apiKey;
+      return headers;
+    }
+
+    async function computeSha256Hex(file) {
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes)) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === name);
+      });
+      ['inspect', 'register', 'standalone', 'qr', 'log', 'pubkey', 'studio'].forEach((t) => {
+        $('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      if (name === 'qr' && state.selectedId) {
+        loadQr(state.selectedId);
+      }
+      if (name === 'log') {
+        loadTransparencyLog();
+      }
+      if (name === 'pubkey') {
+        loadKeyring();
+      }
+      if (name === 'studio') {
+        loadWebhooks();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    $('pubkey-btn').addEventListener('click', () => switchTab('pubkey'));
+
+    $('dismiss-secret-btn').addEventListener('click', () => {
+      $('disclosure-secret-box').classList.add('hidden');
+    });
+    $('copy-secret-btn').addEventListener('click', async () => {
+      if (!state.lastSalt) return;
+      try {
+        await navigator.clipboard.writeText(state.lastSalt);
+        $('copy-secret-btn').textContent = 'Copied!';
+        setTimeout(() => { $('copy-secret-btn').textContent = 'Copy Salt'; }, 1500);
+      } catch {
+        $('copy-secret-btn').textContent = 'Select salt text above';
+      }
+    });
+
+    async function loadHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        if (data.auth_required) {
+          $('api-key-wrap').classList.remove('hidden');
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    async function loadPubkey() {
+      const res = await fetch('/api/pubkey');
+      const data = await res.json();
+      state.pubkey = data;
+      $('key-id-label').textContent = data.key_id;
+      $('pk-id').textContent = data.key_id;
+      $('pk-pem').textContent = data.public_key_pem;
+    }
+
+    async function loadKeyring() {
+      const res = await fetch('/api/keys');
+      const data = await res.json();
+      const box = $('keyring-list');
+      box.innerHTML = '';
+      for (const k of data.keys || []) {
+        const card = document.createElement('div');
+        card.className = 'kv';
+        card.innerHTML = `
+          <div class="k">${escapeHtml(k.status.toUpperCase())} · ${escapeHtml(k.algorithm)}</div>
+          <div class="v mono" style="color:var(--gold);">${escapeHtml(k.key_id)}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Created: ${escapeHtml(k.created_at)}</div>
+        `;
+        box.appendChild(card);
+      }
+    }
+
+    async function loadTransparencyLog() {
+      const res = await fetch('/api/log');
+      const data = await res.json();
+      renderTransparencyLog(data.entries || [], data.audit);
+    }
+
+    function renderTransparencyLog(entries, audit) {
+      const banner = $('log-audit-banner');
+      banner.innerHTML = '';
+      if (audit) {
+        const statusColor = audit.valid ? 'var(--ok)' : 'var(--fail)';
+        banner.innerHTML = `
+          <div class="kv">
+            <div class="k">Chain Status</div>
+            <div class="v mono" style="color:${statusColor}; font-weight:700;">${audit.valid ? 'INTACT (HASH CHAIN VERIFIED)' : 'TAMPER DETECTED'}</div>
+          </div>
+          <div class="kv">
+            <div class="k">Total Entries</div>
+            <div class="v mono">${escapeHtml(audit.total_entries)}</div>
+          </div>
+          <div class="kv">
+            <div class="k">Head Entry Hash</div>
+            <div class="v mono" style="font-size:11px;">${escapeHtml(audit.head_hash)}</div>
+          </div>
+          <div class="kv">
+            <div class="k">Merkle Tree Root</div>
+            <div class="v mono" style="font-size:11px; color:var(--gold);">${escapeHtml(audit.merkle_root || '')}</div>
+          </div>
+        `;
+      }
+      const proofBox = $('log-proof-box');
+      proofBox.classList.add('hidden');
+      proofBox.innerHTML = '';
+      const list = $('log-entries');
+      list.innerHTML = '';
+      if (!entries.length) {
+        list.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No transparency log entries yet.</div>';
+        return;
+      }
+      for (const e of [...entries].reverse()) {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        item.innerHTML = `
+          <strong class="mono" style="color:var(--gold); font-size:12px;">#${escapeHtml(e.log_index)} · ${escapeHtml(e.event_type.toUpperCase())}</strong>
+          <button type="button" class="btn-secondary mono inspect-log-asset-btn" style="padding:2px 8px; font-size:11px; margin-left:6px;">${escapeHtml(e.asset_id)}</button>
+          <button type="button" class="btn-secondary mono merkle-proof-btn" style="padding:2px 8px; font-size:11px; margin-left:4px;">Merkle Proof</button>
+          <small class="mono">${escapeHtml(e.timestamp)} · manifest_sha256=${escapeHtml(e.manifest_sha256.slice(0, 16))}…</small>
+          <small class="mono">entry_hash=${escapeHtml(e.entry_hash.slice(0, 24))}… · prev=${escapeHtml(e.prev_entry_hash.slice(0, 12))}…</small>
+        `;
+        item.querySelector('.inspect-log-asset-btn').addEventListener('click', () => {
+          selectAsset(e.asset_id);
+          switchTab('inspect');
+        });
+        item.querySelector('.merkle-proof-btn').addEventListener('click', async () => {
+          const res = await fetch(`/api/log/proof/${encodeURIComponent(String(e.log_index))}`);
+          const data = await res.json();
+          proofBox.classList.remove('hidden');
+          if (!res.ok) {
+            proofBox.innerHTML = `<div class="notice" style="border-color:rgba(239,68,68,0.5);">Error: ${escapeHtml(data.error)}</div>`;
+            return;
+          }
+          const p = data.proof;
+          proofBox.innerHTML = `
+            <div class="notice" style="border-color:rgba(34,197,94,0.45); background:rgba(34,197,94,0.08);">
+              <strong>Merkle Inclusion Proof #${escapeHtml(p.leaf_index)} (${p.verified ? 'VERIFIED' : 'INVALID'})</strong>
+              <div class="mono" style="font-size:11px; margin-top:6px;">Root: ${escapeHtml(p.merkle_root)} · Leaf: ${escapeHtml(p.leaf_hash)} · Sibling Steps: ${p.audit_path.length}</div>
+              <pre class="mono" style="margin-top:8px; max-height:180px;">${escapeHtml(JSON.stringify(p.audit_path, null, 2))}</pre>
+            </div>
+          `;
+        });
+        list.appendChild(item);
+      }
+    }
+
+    $('verify-log-btn').addEventListener('click', async () => {
+      const res = await fetch('/api/log');
+      const data = await res.json();
+      renderTransparencyLog(data.entries || [], data.audit);
+    });
+
+    async function loadAssets(selectAssetId) {
+      const res = await fetch('/api/assets');
+      const data = await res.json();
+      state.assets = data.assets || [];
+      renderAssetList();
+
+      const matchVerifyPath = window.location.pathname.match(/^\/verify\/([^/]+)$/);
+      const targetId = selectAssetId || (matchVerifyPath ? decodeURIComponent(matchVerifyPath[1]) : null) || state.selectedId || (state.assets[0]?.asset_id ?? null);
+      if (targetId) {
+        await selectAsset(targetId);
+      }
+    }
+
+    function renderAssetList() {
+      const list = $('asset-list');
+      list.innerHTML = '';
+      const q = ($('asset-search')?.value || '').trim().toLowerCase();
+      const statusFilter = $('asset-filter')?.value || '';
+      const filtered = state.assets.filter((item) => {
+        if (statusFilter && item.rights_status !== statusFilter) return false;
+        if (!q) return true;
+        return (
+          item.asset_id.toLowerCase().includes(q) ||
+          (item.file_name || '').toLowerCase().includes(q) ||
+          (item.model || '').toLowerCase().includes(q) ||
+          (item.creator_id || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="color:var(--text-muted); font-size:13px;">${state.assets.length ? 'No assets match filter.' : 'No registered assets yet.'}</div>`;
+        return;
+      }
+      for (const item of filtered) {
+        const el = document.createElement('div');
+        el.className = 'asset-item' + (item.asset_id === state.selectedId ? ' selected' : '');
+        el.innerHTML = `
+          <div class="asset-id mono">${escapeHtml(item.asset_id)}</div>
+          <div class="asset-name">${escapeHtml(item.file_name)}</div>
+          <div class="asset-meta">
+            <span>${escapeHtml(item.model || item.asset_type || 'asset')}</span>
+            <span>${escapeHtml(item.rights_status || item.license || '')}</span>
+          </div>
+        `;
+        el.addEventListener('click', () => selectAsset(item.asset_id));
+        list.appendChild(el);
+      }
+    }
+
+    $('asset-search').addEventListener('input', renderAssetList);
+    $('asset-filter').addEventListener('change', renderAssetList);
+
+    async function selectAsset(assetId) {
+      state.selectedId = assetId;
+      $('pv-result').textContent = '';
+      renderAssetList();
+      const [manifestRes, verifyRes, lineageRes, graphRes, trustRes, compatRes] = await Promise.all([
+        fetch(`/api/assets/${encodeURIComponent(assetId)}`),
+        fetch(`/api/assets/${encodeURIComponent(assetId)}/verify`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+        fetch(`/api/assets/${encodeURIComponent(assetId)}/lineage`),
+        fetch(`/api/assets/${encodeURIComponent(assetId)}/lineage/graph`),
+        fetch(`/api/assets/${encodeURIComponent(assetId)}/trust`),
+        fetch(`/api/assets/${encodeURIComponent(assetId)}/rights/compatibility`),
+      ]);
+      if (!manifestRes.ok) return;
+      const manifest = await manifestRes.json();
+      const verify = await verifyRes.json();
+      const lineage = lineageRes.ok ? await lineageRes.json() : { ancestors: [], children: [] };
+      const graph = graphRes.ok ? await graphRes.json() : null;
+      const trust = trustRes.ok ? await trustRes.json() : null;
+      const compat = compatRes.ok ? await compatRes.json() : null;
+      state.selectedManifest = manifest;
+      renderInspection(manifest, verify, lineage, graph, trust, compat);
+      if (!$('tab-qr').classList.contains('hidden')) {
+        loadQr(assetId);
+      }
+    }
+
+    function renderLineageSvg(graph) {
+      const wrap = $('lineage-graph-wrap');
+      const badge = $('lineage-chain-badge');
+      if (!graph || !graph.nodes || graph.nodes.length === 0) {
+        wrap.classList.add('hidden');
+        badge.textContent = '';
+        return;
+      }
+      badge.textContent = graph.chain_verified
+        ? `Chain Intact (${graph.nodes.length} node${graph.nodes.length === 1 ? '' : 's'})`
+        : `Chain Incomplete / Warning${graph.missing_ancestors?.length ? ' · missing: ' + graph.missing_ancestors.join(', ') : ''}`;
+      badge.style.color = graph.chain_verified ? 'var(--ok)' : 'var(--warn)';
+
+      const levels = new Map();
+      for (const n of graph.nodes) {
+        if (!levels.has(n.depth)) levels.set(n.depth, []);
+        levels.get(n.depth).push(n);
+      }
+      const sortedDepths = Array.from(levels.keys()).sort((a, b) => a - b);
+      const colWidth = 220;
+      const rowHeight = 82;
+      const nodeW = 180;
+      const nodeH = 56;
+      const maxRows = Math.max(...sortedDepths.map((d) => levels.get(d).length), 1);
+      const svgW = Math.max(sortedDepths.length * colWidth + 40, 320);
+      const svgH = maxRows * rowHeight + 30;
+
+      const pos = new Map();
+      sortedDepths.forEach((d, colIdx) => {
+        const colNodes = levels.get(d);
+        const startY = (svgH - colNodes.length * rowHeight) / 2 + 12;
+        colNodes.forEach((n, rowIdx) => {
+          pos.set(n.asset_id, {
+            x: 20 + colIdx * colWidth,
+            y: startY + rowIdx * rowHeight,
+          });
+        });
+      });
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', String(svgW));
+      svg.setAttribute('height', String(svgH));
+      svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+      const defs = document.createElementNS(ns, 'defs');
+      const marker = document.createElementNS(ns, 'marker');
+      marker.setAttribute('id', 'cc-arrow');
+      marker.setAttribute('viewBox', '0 0 10 10');
+      marker.setAttribute('refX', '9');
+      marker.setAttribute('refY', '5');
+      marker.setAttribute('markerWidth', '6');
+      marker.setAttribute('markerHeight', '6');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      const arrowPath = document.createElementNS(ns, 'path');
+      arrowPath.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+      arrowPath.setAttribute('fill', '#64748b');
+      marker.appendChild(arrowPath);
+      defs.appendChild(marker);
+      svg.appendChild(defs);
+
+      for (const edge of graph.edges || []) {
+        const a = pos.get(edge.from);
+        const b = pos.get(edge.to);
+        if (!a || !b) continue;
+        const line = document.createElementNS(ns, 'path');
+        const x1 = a.x + nodeW;
+        const y1 = a.y + nodeH / 2;
+        const x2 = b.x - 2;
+        const y2 = b.y + nodeH / 2;
+        const cx = (x1 + x2) / 2;
+        line.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke', '#475569');
+        line.setAttribute('stroke-width', '1.6');
+        line.setAttribute('marker-end', 'url(#cc-arrow)');
+        svg.appendChild(line);
+      }
+
+      for (const n of graph.nodes) {
+        const p = pos.get(n.asset_id);
+        if (!p) continue;
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'lineage-node');
+        g.addEventListener('click', () => selectAsset(n.asset_id));
+
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', String(p.x));
+        rect.setAttribute('y', String(p.y));
+        rect.setAttribute('width', String(nodeW));
+        rect.setAttribute('height', String(nodeH));
+        rect.setAttribute('rx', '6');
+        rect.setAttribute('fill', n.is_focus ? '#17223b' : '#101829');
+        const strokeColor =
+          n.overall_status === 'FAILED' || n.overall_status === 'INVALID'
+            ? '#ef4444'
+            : n.is_focus
+              ? '#d4af37'
+              : '#334155';
+        rect.setAttribute('stroke', strokeColor);
+        rect.setAttribute('stroke-width', n.is_focus ? '2' : '1.2');
+        g.appendChild(rect);
+
+        const t1 = document.createElementNS(ns, 'text');
+        t1.setAttribute('x', String(p.x + 10));
+        t1.setAttribute('y', String(p.y + 19));
+        t1.setAttribute('fill', '#d4af37');
+        t1.setAttribute('font-size', '11');
+        t1.setAttribute('font-family', 'IBM Plex Mono, monospace');
+        t1.textContent = n.asset_id;
+        g.appendChild(t1);
+
+        const t2 = document.createElementNS(ns, 'text');
+        t2.setAttribute('x', String(p.x + 10));
+        t2.setAttribute('y', String(p.y + 35));
+        t2.setAttribute('fill', '#f4f3ef');
+        t2.setAttribute('font-size', '11');
+        t2.setAttribute('font-family', 'Manrope, sans-serif');
+        t2.textContent = (n.file_name || '').slice(0, 22);
+        g.appendChild(t2);
+
+        const t3 = document.createElementNS(ns, 'text');
+        t3.setAttribute('x', String(p.x + 10));
+        t3.setAttribute('y', String(p.y + 49));
+        t3.setAttribute('fill', n.overall_status === 'FAILED' ? '#fca5a5' : '#94a3b8');
+        t3.setAttribute('font-size', '9.5');
+        t3.setAttribute('font-family', 'IBM Plex Mono, monospace');
+        t3.textContent = `${n.overall_status} · ${n.rights_status}`;
+        g.appendChild(t3);
+
+        svg.appendChild(g);
+      }
+
+      wrap.innerHTML = '';
+      wrap.appendChild(svg);
+      wrap.classList.remove('hidden');
+    }
+
+    function renderTrustBreakdown(trust) {
+      const box = $('insp-trust-box');
+      if (!trust || !trust.layers) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const l1 = trust.layers.cryptographic_integrity;
+      const l2 = trust.layers.production_provenance;
+      const l3 = trust.layers.rights_governance;
+      const flag = (ok, label) => `<span style="color:${ok ? 'var(--ok)' : 'var(--text-muted)'};">${ok ? 'PASS' : 'MISS'} · ${label}</span>`;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="kv">
+          <div class="k">3-Layer Trust &amp; Readiness Breakdown (<span class="mono">${trust.readiness_score}/${trust.max_score}</span>)</div>
+          <div class="v" style="font-size:12px; display:grid; gap:6px;">
+            <div><strong>Layer 1 — Cryptographic Integrity:</strong> ${flag(l1.hash_verified, 'Hash')} · ${flag(l1.signature_valid, 'Ed25519')} · ${flag(l1.signing_key_active, 'Active Key')} · ${flag(l1.transparency_logged, `Log (${l1.transparency_entries})`)}</div>
+            <div><strong>Layer 2 — Production Provenance:</strong> ${flag(l2.model_declared, 'Model')} · ${flag(l2.workflow_params_present, 'Workflow Params')} · ${flag(l2.lineage_complete, 'Lineage Complete')}</div>
+            <div><strong>Layer 3 — Declared Rights &amp; Governance:</strong> ${flag(l3.license_specified, 'License')} · ${flag(l3.ai_training_policy_specified, 'AI Policy')} · ${flag(l3.not_disputed, `Status: ${escapeHtml(l3.rights_status)}`)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRightsCompatibility(compat) {
+      const box = $('insp-compat-box');
+      if (!compat || !compat.checked_parents) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      if (compat.compatible && (!compat.conflicts || compat.conflicts.length === 0)) {
+        box.innerHTML = `<div class="notice" style="border-color:rgba(34,197,94,0.45); background:rgba(34,197,94,0.08); color:#bbf7d0;"><strong>Derivative Rights Compatible:</strong> Checked ${compat.checked_parents} parent asset(s) with zero license or AI-training policy conflicts.</div>`;
+        return;
+      }
+      const items = (compat.conflicts || [])
+        .map((c) => `<li><span class="mono">[${escapeHtml(c.code)}]</span> ${escapeHtml(c.message)}</li>`)
+        .join('');
+      const isErr = !compat.compatible;
+      box.innerHTML = `
+        <div class="notice" style="border-color:${isErr ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.45)'}; background:${isErr ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.1)'}; color:${isErr ? '#fecaca' : '#fde68a'};">
+          <strong>${isErr ? 'Derivative License / Policy Conflict Detected:' : 'Derivative Rights Notice:'}</strong>
+          <ul style="margin:6px 0 0 18px; padding:0;">${items}</ul>
+        </div>
+      `;
+    }
+
+    function renderCosignatures(manifest, verify) {
+      const box = $('insp-cosign-list');
+      box.innerHTML = '';
+      const cosigs = manifest.cosignatures || [];
+      if (cosigs.length === 0) {
+        box.innerHTML = '<div class="kv"><div class="v" style="color:var(--text-muted); font-size:12px;">No external co-signatures attached yet.</div></div>';
+        return;
+      }
+      const statusMap = new Map(
+        ((verify.details?.cosignatures && verify.details.cosignatures.signers) || []).map((s) => [s.cosigner_id + ':' + s.key_id, s.valid])
+      );
+      for (const cs of cosigs) {
+        const valid = statusMap.get(cs.cosigner_id + ':' + cs.public_key_id);
+        const div = document.createElement('div');
+        div.className = 'kv';
+        div.innerHTML = `
+          <div class="k mono">${escapeHtml(cs.cosigner_id)} · ${escapeHtml(cs.role)} · <span style="color:${valid === false ? 'var(--fail)' : 'var(--ok)'};">${valid === false ? 'INVALID' : 'VERIFIED'}</span></div>
+          <div class="v" style="font-size:12px;">
+            ${cs.statement ? escapeHtml(cs.statement) + ' · ' : ''}
+            <span class="mono" style="color:var(--text-muted);">key=${escapeHtml(cs.public_key_id)} · ${escapeHtml(cs.signed_at)}</span>
+          </div>
+        `;
+        box.appendChild(div);
+      }
+    }
+
+    function renderInspection(manifest, verify, lineage, graph, trust, compat) {
+      $('inspect-empty').classList.add('hidden');
+      $('inspect-content').classList.remove('hidden');
+
+      $('insp-id').textContent = manifest.asset.asset_id;
+      $('insp-name').textContent = manifest.asset.file_name;
+
+      const isStoredPng =
+        (manifest.asset.mime_type === 'image/png' || manifest.asset.file_name.toLowerCase().endsWith('.png')) &&
+        !manifest.extra?.hash_only_registration;
+      $('export-png-btn').classList.toggle('hidden', !isStoredPng);
+
+      const statusEl = $('insp-status');
+      statusEl.textContent = verify.overall_status;
+      statusEl.className = 'status-pill status-' + verify.overall_status;
+
+      $('insp-hash').textContent = manifest.asset.asset_hash;
+      const contribList = (manifest.rights.contributors || []).map((c) =>
+        typeof c.share_percent === 'number'
+          ? `${c.contributor_id} (${c.role} ${c.share_percent}%)`
+          : `${c.contributor_id} (${c.role})`
+      );
+      const contribText = contribList.length ? ` · ${contribList.join(', ')}` : '';
+      const aiPolicy = manifest.rights.ai_training_policy ? ` · AI training: ${manifest.rights.ai_training_policy}` : '';
+      const territoryText = manifest.rights.territory?.length ? ` · Territory: ${manifest.rights.territory.join(', ')}` : '';
+      const expiryText = manifest.rights.expires_at ? ` · Expires: ${manifest.rights.expires_at}` : '';
+      const consentText = manifest.rights.consent?.likeness_or_voice_consent
+        ? ` · Consent: Verified${manifest.rights.consent.consent_reference ? ` (${manifest.rights.consent.consent_reference})` : ''}`
+        : '';
+      const tsaText = manifest.extra?.tsa_timestamp ? ` · RFC 3161 TSA (${manifest.extra.tsa_timestamp.status_name})` : '';
+      $('insp-rights').textContent = `${manifest.rights.creator.display_name || manifest.rights.creator.creator_id} · ${manifest.rights.license} (${manifest.rights.status})${aiPolicy}${territoryText}${expiryText}${consentText}${tsaText}${contribText}`;
+      const loras = manifest.creation?.lora?.length ? ` [${manifest.creation.lora.join(', ')}]` : '';
+      $('insp-model').textContent = manifest.creation
+        ? `${manifest.creation.model}${manifest.creation.model_version ? ' v' + manifest.creation.model_version : ''}${loras}`
+        : 'Not specified';
+      $('insp-parents').textContent = manifest.provenance?.parent_assets?.length
+        ? manifest.provenance.parent_assets.join(', ')
+        : 'None (Primary Asset)';
+
+      if (trust !== undefined) {
+        renderTrustBreakdown(trust);
+      }
+      if (compat !== undefined) {
+        renderRightsCompatibility(compat);
+      }
+      renderCosignatures(manifest, verify);
+
+      if (graph !== undefined) {
+        renderLineageSvg(graph);
+      }
+
+      const linBox = $('insp-lineage');
+      if (lineage) {
+        linBox.innerHTML = '';
+        const ancDiv = document.createElement('div');
+        ancDiv.className = 'kv';
+        ancDiv.innerHTML = '<div class="k">Parent Assets (Ancestors)</div>';
+        const ancVal = document.createElement('div');
+        ancVal.className = 'v mono';
+        if (!lineage.ancestors?.length) {
+          ancVal.textContent = 'Root / Primary Asset';
+        } else {
+          for (const a of lineage.ancestors) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-secondary mono';
+            btn.style.marginRight = '6px';
+            btn.textContent = a.file_name ? `${a.asset_id} (${a.file_name})` : a.asset_id;
+            btn.addEventListener('click', () => selectAsset(a.asset_id));
+            ancVal.appendChild(btn);
+          }
+        }
+        ancDiv.appendChild(ancVal);
+        linBox.appendChild(ancDiv);
+
+        const chDiv = document.createElement('div');
+        chDiv.className = 'kv';
+        chDiv.innerHTML = '<div class="k">Derived Assets (Children)</div>';
+        const chVal = document.createElement('div');
+        chVal.className = 'v mono';
+        if (!lineage.children?.length) {
+          chVal.textContent = 'No registered derivatives';
+        } else {
+          for (const c of lineage.children) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-secondary mono';
+            btn.style.marginRight = '6px';
+            btn.textContent = `${c.asset_id} (${c.file_name})`;
+            btn.addEventListener('click', () => selectAsset(c.asset_id));
+            chVal.appendChild(btn);
+          }
+        }
+        chDiv.appendChild(chVal);
+        linBox.appendChild(chDiv);
+      }
+
+      const alerts = $('verify-alerts');
+      alerts.innerHTML = '';
+      if (verify.details?.hash_source === 'client-webcrypto') {
+        alerts.innerHTML += `<div class="notice" style="border-color:rgba(59,130,246,0.45); background:rgba(59,130,246,0.1); color:#bfdbfe;">Verified using client-side WebCrypto SHA-256 (zero raw byte upload).</div>`;
+      } else if (verify.details?.hash_source === 'png-embedded-manifest') {
+        alerts.innerHTML += `<div class="notice" style="border-color:rgba(59,130,246,0.45); background:rgba(59,130,246,0.1); color:#bfdbfe;">Verified using embedded PNG ContinuityChain chunk (original pixel/chunk SHA-256 reconstructed).</div>`;
+      }
+      for (const e of verify.errors || []) {
+        alerts.innerHTML += `<div class="notice" style="border-color:rgba(239,68,68,0.45); background:rgba(239,68,68,0.1); color:#fecaca;"><strong>Error:</strong> ${escapeHtml(e)}</div>`;
+      }
+      for (const w of verify.warnings || []) {
+        alerts.innerHTML += `<div class="notice" style="border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.08); color:#fde68a;"><strong>Notice:</strong> ${escapeHtml(w)}</div>`;
+      }
+
+      const tl = $('insp-timeline');
+      tl.innerHTML = '';
+      for (const evt of manifest.provenance?.events || []) {
+        const div = document.createElement('div');
+        div.className = 'timeline-item';
+        div.innerHTML = `
+          <strong class="mono" style="color:var(--gold); font-size:12px;">${escapeHtml(evt.event_type.toUpperCase())}</strong>
+          <span> · ${escapeHtml(evt.description || '')}</span>
+          <small class="mono">${escapeHtml(evt.timestamp)} · actor: ${escapeHtml(evt.actor || 'system')} · ${escapeHtml(evt.event_id)}</small>
+        `;
+        tl.appendChild(div);
+      }
+
+      $('insp-json').textContent = JSON.stringify(manifest, null, 2);
+    }
+
+    async function loadQr(assetId) {
+      const res = await fetch(`/api/assets/${encodeURIComponent(assetId)}/qr`);
+      if (!res.ok) return;
+      const data = await res.json();
+      $('qr-empty').classList.add('hidden');
+      $('qr-content').classList.remove('hidden');
+      $('qr-payload-img').src = data.payload_qr_data_url;
+      $('qr-url-img').src = data.url_qr_data_url;
+      $('qr-url-text').textContent = data.verification_url;
+      $('qr-payload-json').textContent = JSON.stringify(data.payload, null, 2);
+    }
+
+    // Pre-hash verify file via WebCrypto
+    $('verify-file-input').addEventListener('change', async () => {
+      const f = $('verify-file-input').files?.[0];
+      const preview = $('verify-file-preview');
+      state.verifyFileHash = null;
+      if (!f) {
+        preview.textContent = '';
+        return;
+      }
+      preview.textContent = `Computing local SHA-256 for ${f.name} (${formatBytes(f.size)})...`;
+      state.verifyFileHash = await computeSha256Hex(f);
+      preview.textContent = `WebCrypto SHA-256 (${formatBytes(f.size)}): ${state.verifyFileHash}`;
+    });
+
+    $('st-file').addEventListener('change', async () => {
+      const f = $('st-file').files?.[0];
+      const preview = $('st-file-preview');
+      state.stFileHash = null;
+      if (!f) {
+        preview.textContent = '';
+        return;
+      }
+      preview.textContent = `Computing local SHA-256 for ${f.name}...`;
+      state.stFileHash = await computeSha256Hex(f);
+      let msg = `WebCrypto SHA-256 (${formatBytes(f.size)}): ${state.stFileHash}`;
+      const isPng = f.type === 'image/png' || f.name.toLowerCase().endsWith('.png');
+      if (isPng && f.size <= 20 * 1024 * 1024) {
+        try {
+          const b64 = await fileToBase64(f);
+          const res = await fetch('/api/inspect-media', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contentBase64: b64 }),
+          });
+          if (res.ok) {
+            const meta = await res.json();
+            if (meta.embedded_manifest) {
+              if (!$('st-manifest').value.trim()) {
+                $('st-manifest').value = meta.embedded_manifest;
+              }
+              msg += ` · Embedded ContinuityChain manifest detected (original PNG hash=${meta.stripped_sha256})`;
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      preview.textContent = msg;
+    });
+
+    // Register file picker: compute WebCrypto SHA-256 + inspect PNG for ComfyUI/A1111 metadata
+    $('reg-file').addEventListener('change', async () => {
+      const f = $('reg-file').files?.[0];
+      const metaBox = $('reg-file-meta');
+      state.regFileHash = null;
+      state.regFileSize = null;
+      if (!f) {
+        metaBox.textContent = '';
+        return;
+      }
+      if (!$('reg-filename').value.trim()) {
+        $('reg-filename').value = f.name;
+      }
+      if (f.size > HASH_ONLY_AUTO_BYTES) {
+        $('reg-hash-only').checked = true;
+      }
+      metaBox.textContent = `Computing WebCrypto SHA-256 (${formatBytes(f.size)})...`;
+      const dupAlert = $('reg-dup-alert');
+      dupAlert.classList.add('hidden');
+      dupAlert.innerHTML = '';
+      const hashHex = await computeSha256Hex(f);
+      state.regFileHash = hashHex;
+      state.regFileSize = f.size;
+      let statusText = `SHA-256: ${hashHex} (${formatBytes(f.size)})`;
+
+      try {
+        const dupRes = await fetch(`/api/assets/lookup?hash=${encodeURIComponent(hashHex)}`);
+        if (dupRes.ok) {
+          const dup = await dupRes.json();
+          if (dup.duplicate_found && dup.matches?.length) {
+            dupAlert.classList.remove('hidden');
+            dupAlert.innerHTML = `<strong>Duplicate Content Detected:</strong> Identical SHA-256 already registered as ${dup.matches.map((m) => `<span class="mono">${escapeHtml(m.asset_id)}</span> (${escapeHtml(m.file_name)})`).join(', ')}.`;
+          }
+        }
+      } catch {
+        // ignore lookup error
+      }
+
+      const isPngOrMp4 =
+        f.type === 'image/png' ||
+        f.type === 'video/mp4' ||
+        f.type === 'video/quicktime' ||
+        /\.(png|mp4|mov)$/i.test(f.name);
+      if (isPngOrMp4 && f.size <= 25 * 1024 * 1024) {
+        try {
+          const fd = new FormData();
+          fd.append('file', f);
+          const res = await fetch('/api/inspect-media/multipart', {
+            method: 'POST',
+            body: fd,
+          });
+          if (res.ok) {
+            const meta = await res.json();
+            if (meta.source && meta.source !== 'none') {
+              if (meta.model && !$('reg-model').value.trim()) $('reg-model').value = meta.model;
+              if (meta.loras?.length && !$('reg-lora').value.trim()) $('reg-lora').value = meta.loras.join(', ');
+              if (meta.prompt && !$('reg-prompt').value.trim()) $('reg-prompt').value = meta.prompt;
+              if (meta.generation_settings && Object.keys(meta.generation_settings).length && !$('reg-settings').value.trim()) {
+                $('reg-settings').value = JSON.stringify(meta.generation_settings);
+              }
+              statusText += ` · Auto-extracted ${meta.source.toUpperCase()} metadata`;
+            }
+          }
+        } catch {
+          // ignore media metadata extraction failure
+        }
+      }
+      metaBox.textContent = statusText;
+    });
+
+    $('verify-stored-btn').addEventListener('click', () => {
+      if (state.selectedId) selectAsset(state.selectedId);
+    });
+
+    $('verify-custom-btn').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      const fileInput = $('verify-file-input');
+      const textVal = $('verify-text-input').value;
+      const body = {};
+      if (fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        if (f.size > HASH_ONLY_AUTO_BYTES) {
+          body.assetHash = state.verifyFileHash || (await computeSha256Hex(f));
+        } else {
+          body.contentBase64 = await fileToBase64(f);
+        }
+      } else {
+        body.contentText = textVal;
+      }
+      const res = await fetch(`/api/assets/${encodeURIComponent(state.selectedId)}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const verify = await res.json();
+      renderInspection(state.selectedManifest, verify);
+    });
+
+    $('tamper-manifest-btn').addEventListener('click', async () => {
+      if (!state.selectedId || !state.selectedManifest) return;
+      const tampered = structuredClone(state.selectedManifest);
+      tampered.creation = tampered.creation || { model: 'TamperedModel', lora: [], generation_settings: {} };
+      tampered.creation.prompt = 'TAMPERED UNAUTHORIZED PROMPT';
+      const res = await fetch(`/api/assets/${encodeURIComponent(state.selectedId)}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ manifestOverrideRaw: JSON.stringify(tampered) }),
+      });
+      const verify = await res.json();
+      renderInspection(tampered, verify);
+    });
+
+    $('prompt-verify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const out = $('pv-result');
+      out.textContent = 'Checking prompt commitment...';
+      out.style.color = 'var(--text-muted)';
+      const res = await fetch('/api/verify/prompt-commitment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assetId: state.selectedId,
+          prompt: $('pv-prompt').value,
+          salt: $('pv-salt').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        out.textContent = 'Error: ' + (data.error || 'Verification failed');
+        out.style.color = 'var(--fail)';
+        return;
+      }
+      if (data.matched) {
+        out.textContent = `MATCH CONFIRMED (${data.algorithm}) — Disclosed prompt matches cryptographic commitment.`;
+        out.style.color = 'var(--ok)';
+      } else {
+        out.textContent = `NO MATCH (${data.algorithm}): ${data.reason || 'Mismatch'}`;
+        out.style.color = 'var(--fail)';
+      }
+    });
+
+    $('download-manifest-btn').addEventListener('click', () => {
+      if (!state.selectedManifest) return;
+      const blob = new Blob([JSON.stringify(state.selectedManifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.selectedManifest.asset.asset_id}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    $('export-c2pa-btn').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      const a = document.createElement('a');
+      a.href = `/api/assets/${encodeURIComponent(state.selectedId)}/export/c2pa?download=1`;
+      a.download = `${state.selectedId}.c2pa.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    $('export-bundle-btn').addEventListener('click', () => {
+      if (!state.selectedId) return;
+      const a = document.createElement('a');
+      a.href = `/api/assets/${encodeURIComponent(state.selectedId)}/bundle?download=1`;
+      a.download = `${state.selectedId}.bundle.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    $('export-png-btn').addEventListener('click', () => {
+      if (!state.selectedId) return;
+      const a = document.createElement('a');
+      a.href = `/api/assets/${encodeURIComponent(state.selectedId)}/export/png`;
+      a.download = `${state.selectedId}-provenance.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    $('cs-gen-key-btn').addEventListener('click', async () => {
+      const fb = $('cs-feedback');
+      fb.textContent = 'Generating ephemeral Ed25519 co-signer keypair...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch('/api/cosign/ephemeral-keypair', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.private_key_pem) {
+        $('cs-privkey').value = data.private_key_pem;
+        fb.textContent = `Generated ephemeral key ${data.key_id} (not stored on server).`;
+        fb.style.color = 'var(--ok)';
+      } else {
+        fb.textContent = 'Keypair generation failed.';
+        fb.style.color = 'var(--fail)';
+      }
+    });
+
+    $('cosign-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const fb = $('cs-feedback');
+      fb.textContent = 'Signing canonical manifest payload...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch(`/api/assets/${encodeURIComponent(state.selectedId)}/cosign`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          cosignerId: $('cs-id').value.trim(),
+          role: $('cs-role').value.trim(),
+          statement: $('cs-statement').value.trim() || undefined,
+          privateKeyPem: $('cs-privkey').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'Co-signing failed');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      fb.textContent = `Co-signed by ${data.cosignature.cosigner_id} (key ${data.cosignature.public_key_id}).`;
+      fb.style.color = 'var(--ok)';
+      $('cs-statement').value = '';
+      await selectAsset(state.selectedId);
+    });
+
+    $('similarity-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = $('sim-results');
+      box.innerHTML = '<div class="kv"><div class="v" style="color:var(--text-muted);">Computing perceptual PNG dHash and searching ledger...</div></div>';
+      const payload = {};
+      const f = $('sim-file').files?.[0];
+      if (f) {
+        payload.contentBase64 = await fileToBase64(f);
+      } else if ($('sim-dhash').value.trim()) {
+        payload.dhash = $('sim-dhash').value.trim();
+      }
+      const res = await fetch('/api/assets/similarity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="kv"><div class="v" style="color:var(--fail);">Error: ${escapeHtml(data.error || 'Search failed')}</div></div>`;
+        return;
+      }
+      if (!data.matches?.length) {
+        box.innerHTML = `<div class="kv"><div class="k mono">Query dHash: ${escapeHtml(data.query_dhash)}</div><div class="v" style="color:var(--text-muted); font-size:12px;">No registered PNG assets within Hamming distance ${data.max_distance}.</div></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="kv"><div class="k mono">Query dHash: ${escapeHtml(data.query_dhash)} · ${data.matches.length} visual match(es)</div></div>`;
+      for (const m of data.matches) {
+        const div = document.createElement('div');
+        div.className = 'kv';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <span class="mono" style="color:var(--gold); cursor:pointer;">${escapeHtml(m.asset_id)}</span>
+              <span> · ${escapeHtml(m.file_name)}</span>
+            </div>
+            <div class="mono" style="font-size:12px; color:var(--ok);">${m.similarity_percent}% similar (d=${m.hamming_distance})</div>
+          </div>
+        `;
+        div.querySelector('span').addEventListener('click', () => {
+          selectAsset(m.asset_id);
+          switchTab('inspect');
+        });
+        box.appendChild(div);
+      }
+    });
+
+    $('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = $('reg-feedback');
+      fb.textContent = 'Hashing and signing manifest...';
+      fb.style.color = 'var(--text-muted)';
+
+      const fileInput = $('reg-file');
+      let generationSettings = {};
+      const rawSettings = $('reg-settings').value.trim();
+      if (rawSettings) {
+        try {
+          generationSettings = JSON.parse(rawSettings);
+        } catch {
+          fb.textContent = 'Error: Generation Settings must be valid JSON.';
+          fb.style.color = 'var(--fail)';
+          return;
+        }
+      }
+
+      const contributors = $('reg-contributors').value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry) => {
+          const [contributor_id, role, shareRaw] = entry.split(':').map((s) => s.trim());
+          const parsedShare = shareRaw !== undefined && shareRaw !== '' ? Number(shareRaw.replace(/%$/, '')) : undefined;
+          return {
+            contributor_id,
+            role: role || 'contributor',
+            ...(Number.isFinite(parsedShare) ? { share_percent: parsedShare } : {}),
+          };
+        })
+        .filter((c) => c.contributor_id);
+
+      const consentChecked = $('reg-consent').checked;
+      const consentRef = $('reg-consent-ref').value.trim();
+      const consentObj =
+        consentChecked || consentRef
+          ? {
+              likeness_or_voice_consent: consentChecked,
+              consent_reference: consentRef || undefined,
+            }
+          : undefined;
+
+      const payload = {
+        fileName: $('reg-filename').value.trim(),
+        creatorId: $('reg-creator').value.trim(),
+        creatorName: $('reg-creator-name').value.trim(),
+        contributors,
+        model: $('reg-model').value.trim(),
+        modelVersion: $('reg-model-version').value.trim(),
+        lora: $('reg-lora').value.trim(),
+        licenseType: $('reg-license').value,
+        usagePermissions: $('reg-permissions').value.trim(),
+        aiTrainingPolicy: $('reg-ai-policy').value || undefined,
+        territory: $('reg-territory').value.trim() || undefined,
+        expiresAt: $('reg-expires').value.trim() || undefined,
+        consent: consentObj,
+        parentAssets: $('reg-parents').value.trim(),
+        generationSettings,
+        prompt: $('reg-prompt').value.trim(),
+        redactPrompt: $('reg-redact-prompt').checked,
+      };
+
+      const hashOnly = $('reg-hash-only').checked;
+      let res;
+      if (fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        payload.fileName = payload.fileName || f.name;
+        payload.mimeType = f.type || undefined;
+        payload.fileSizeBytes = f.size;
+        if (hashOnly) {
+          payload.assetHash = state.regFileHash || (await computeSha256Hex(f));
+          res = await fetch('/api/assets/register', {
+            method: 'POST',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload),
+          });
+        } else {
+          const fd = new FormData();
+          fd.append('file', f);
+          fd.append('fileName', payload.fileName);
+          fd.append('creatorId', payload.creatorId);
+          if (payload.creatorName) fd.append('creatorName', payload.creatorName);
+          if (payload.model) fd.append('model', payload.model);
+          if (payload.modelVersion) fd.append('modelVersion', payload.modelVersion);
+          if (payload.lora) fd.append('lora', payload.lora);
+          fd.append('licenseType', payload.licenseType);
+          if (payload.usagePermissions) fd.append('usagePermissions', payload.usagePermissions);
+          if (payload.aiTrainingPolicy) fd.append('aiTrainingPolicy', payload.aiTrainingPolicy);
+          if (payload.territory) fd.append('territory', payload.territory);
+          if (payload.expiresAt) fd.append('expiresAt', payload.expiresAt);
+          if (payload.consent) fd.append('consent', JSON.stringify(payload.consent));
+          if (payload.parentAssets) fd.append('parentAssets', payload.parentAssets);
+          if (Object.keys(generationSettings).length) fd.append('generationSettings', JSON.stringify(generationSettings));
+          if (payload.prompt) fd.append('prompt', payload.prompt);
+          fd.append('redactPrompt', String(payload.redactPrompt));
+          res = await fetch('/api/assets/register/multipart', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: fd,
+          });
+        }
+      } else {
+        const text = $('reg-text').value;
+        payload.fileName = payload.fileName || 'scene_asset.txt';
+        if (hashOnly && text) {
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          payload.assetHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          payload.fileSizeBytes = new TextEncoder().encode(text).length;
+        } else {
+          payload.contentText = text;
+        }
+        res = await fetch('/api/assets/register', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload),
+        });
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'Registration failed');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+
+      if (data._disclosure_secret) {
+        state.lastSalt = data._disclosure_secret.salt;
+        $('sec-asset-id').textContent = data.asset.asset_id;
+        $('sec-salt').textContent = data._disclosure_secret.salt;
+        $('sec-commitment').textContent = data._disclosure_secret.commitment;
+        $('disclosure-secret-box').classList.remove('hidden');
+      }
+
+      if (window.__ccCloudSyncManifest) {
+        void window.__ccCloudSyncManifest(data, data._transparency_receipt);
+      }
+
+      fb.textContent = 'Registered ' + data.asset.asset_id;
+      fb.style.color = 'var(--ok)';
+      await loadAssets(data.asset.asset_id);
+      switchTab('inspect');
+    });
+
+    $('event-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const fb = $('evt-feedback');
+      fb.textContent = 'Appending provenance event and re-signing...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch(`/api/assets/${encodeURIComponent(state.selectedId)}/events`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          eventType: $('evt-type').value,
+          actor: $('evt-actor').value.trim(),
+          description: $('evt-desc').value.trim(),
+          newRightsStatus: $('evt-status').value || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'Failed to append event');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      fb.textContent = 'Event appended and manifest re-signed.';
+      fb.style.color = 'var(--ok)';
+      $('evt-desc').value = '';
+      if (window.__ccCloudSyncManifest) {
+        void window.__ccCloudSyncManifest(data);
+      }
+      await selectAsset(state.selectedId);
+    });
+
+    $('tsa-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const fb = $('tsa-feedback');
+      fb.textContent = 'Requesting RFC 3161 trusted timestamp...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch(`/api/assets/${encodeURIComponent(state.selectedId)}/timestamp`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ tsaUrl: $('tsa-url').value.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'TSA timestamping failed');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      fb.textContent = `RFC 3161 stamp attached (${data.tsa_timestamp.status_name}${data.tsa_timestamp.gen_time ? ' · ' + data.tsa_timestamp.gen_time : ''}).`;
+      fb.style.color = 'var(--ok)';
+      await selectAsset(state.selectedId);
+    });
+
+    $('standalone-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = $('st-result');
+      box.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">Verifying manifest...</div>';
+      const fileInput = $('st-file');
+      const issuerUrl = $('st-issuer-url').value.trim();
+      const wellKnownKeysJson = $('st-wellknown-json').value.trim();
+      const body = {
+        manifestRaw: $('st-manifest').value.trim() || undefined,
+        publicKeyPem: $('st-pubkey').value.trim() || undefined,
+      };
+      if (fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        if (f.size > HASH_ONLY_AUTO_BYTES) {
+          body.assetHash = state.stFileHash || (await computeSha256Hex(f));
+        } else {
+          body.contentBase64 = await fileToBase64(f);
+        }
+      }
+
+      let endpoint = '/api/verify/standalone';
+      if (issuerUrl || wellKnownKeysJson) {
+        endpoint = '/api/verify/federated';
+        if (issuerUrl) body.issuerUrl = issuerUrl;
+        if (wellKnownKeysJson) body.wellKnownKeysJson = wellKnownKeysJson;
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      box.innerHTML = `
+        <div style="margin-bottom:10px;">
+          <span class="status-pill status-${escapeHtml(data.overall_status || 'FAILED')}">${escapeHtml(data.overall_status || 'ERROR')}</span>
+        </div>
+        <pre class="mono">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+      `;
+    });
+
+    $('rotate-key-btn').addEventListener('click', async () => {
+      const fb = $('key-action-fb');
+      fb.textContent = 'Rotating Ed25519 keypair...';
+      const res = await fetch('/api/keys/rotate', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ reason: 'Manual rotation from registry console' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        fb.textContent = `Rotated ${data.previous_key_id} → ${data.new_key_id}`;
+        await Promise.all([loadPubkey(), loadKeyring()]);
+      } else {
+        fb.textContent = 'Rotation failed: ' + (data.error || 'unknown');
+      }
+    });
+
+    $('run-batch-audit-btn').addEventListener('click', async () => {
+      const sumBox = $('batch-audit-summary');
+      const resBox = $('batch-audit-results');
+      sumBox.innerHTML = '<div class="kv"><div class="v" style="color:var(--text-muted);">Running cryptographic batch audit across all manifests...</div></div>';
+      resBox.innerHTML = '';
+      const res = await fetch('/api/verify/batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (!res.ok) {
+        sumBox.innerHTML = `<div class="kv"><div class="v" style="color:var(--fail);">Audit failed: ${escapeHtml(data.error)}</div></div>`;
+        return;
+      }
+      const s = data.summary;
+      sumBox.innerHTML = `
+        <div class="kv">
+          <div class="k">Audit Summary (${escapeHtml(data.audited_at)})</div>
+          <div class="v mono" style="font-size:12px;">
+            Total: ${s.verified + s.verified_with_warnings + s.failed + s.invalid} · Verified: ${s.verified} · Warnings: ${s.verified_with_warnings} · Failed: ${s.failed} · AI Opt-Out: ${s.ai_training_prohibited} · Redacted Prompts: ${s.redacted_prompts} · Log Chain: ${data.transparency_audit?.valid ? 'VALID' : 'TAMPERED'}
+          </div>
+        </div>
+      `;
+      for (const item of data.results || []) {
+        const div = document.createElement('div');
+        div.className = 'timeline-item';
+        div.innerHTML = `
+          <span class="status-pill status-${escapeHtml(item.overall_status)}">${escapeHtml(item.overall_status)}</span>
+          <strong class="mono" style="margin-left:8px; color:var(--gold); cursor:pointer;">${escapeHtml(item.asset_id)}</strong>
+          <span> · ${escapeHtml(item.file_name)}</span>
+          <small class="mono">Readiness ${item.readiness_score}/10 · ${escapeHtml(item.license)} · AI policy: ${escapeHtml(item.ai_training_policy)}${item.model ? ' · ' + escapeHtml(item.model) : ''}</small>
+        `;
+        div.querySelector('strong').addEventListener('click', () => {
+          selectAsset(item.asset_id);
+          switchTab('inspect');
+        });
+        resBox.appendChild(div);
+      }
+    });
+
+    $('download-compliance-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = '/api/audit/report?download=1';
+      a.download = 'continuitychain-compliance-report.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    $('batch-sample-btn').addEventListener('click', () => {
+      $('batch-items-json').value = JSON.stringify([
+        {
+          fileName: 'reel_01_shot_a.txt',
+          contentText: 'Scene 01 Establishing Rain Shot (24fps)',
+          creatorId: 'dynasty-studio-01',
+          model: 'CinematicDiffusion-XL',
+          licenseType: 'CC-BY-4.0',
+          aiTrainingPolicy: 'prohibited',
+        },
+        {
+          fileName: 'reel_01_shot_b.txt',
+          contentText: 'Scene 01 Reverse Close-up (24fps)',
+          creatorId: 'dynasty-studio-01',
+          model: 'CinematicDiffusion-XL',
+          licenseType: 'CC-BY-4.0',
+          aiTrainingPolicy: 'licensed-only',
+        },
+      ], null, 2);
+    });
+
+    $('batch-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = $('batch-reg-feedback');
+      let items;
+      try {
+        items = JSON.parse($('batch-items-json').value);
+      } catch {
+        fb.textContent = 'Error: Batch payload must be a valid JSON array.';
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      fb.textContent = 'Signing and registering batch...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch('/api/assets/batch-register', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ items }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'Batch registration failed');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      fb.textContent = `Registered ${data.registered_count} asset(s), ${data.error_count} error(s).`;
+      fb.style.color = data.error_count > 0 ? 'var(--warn)' : 'var(--ok)';
+      await loadAssets();
+    });
+
+    async function loadWebhooks() {
+      const box = $('webhook-list');
+      const res = await fetch('/api/webhooks');
+      if (!res.ok) return;
+      const data = await res.json();
+      box.innerHTML = '';
+      if (!data.webhooks?.length) {
+        box.innerHTML = '<div class="kv"><div class="v" style="color:var(--text-muted); font-size:12px;">No signed webhooks registered yet.</div></div>';
+        return;
+      }
+      for (const wh of data.webhooks) {
+        const div = document.createElement('div');
+        div.className = 'kv';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div class="k mono">${escapeHtml(wh.id)} · secret: ${escapeHtml(wh.secret_prefix)}</div>
+              <div class="v mono" style="font-size:12px;">${escapeHtml(wh.url)}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                Events: ${escapeHtml((wh.events || []).join(', '))}${wh.last_delivered_at ? ` · Last: HTTP ${wh.last_status ?? 'ERR'} at ${escapeHtml(wh.last_delivered_at)}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-secondary wh-test-btn" type="button" style="padding:5px 9px; font-size:11px;">Test Ping</button>
+              <button class="btn-secondary wh-del-btn" type="button" style="padding:5px 9px; font-size:11px; color:#fecaca;">Delete</button>
+            </div>
+          </div>
+        `;
+        div.querySelector('.wh-test-btn').addEventListener('click', async () => {
+          const r = await fetch(`/api/webhooks/${encodeURIComponent(wh.id)}/test`, {
+            method: 'POST',
+            headers: authHeaders(),
+          });
+          await r.json();
+          await loadWebhooks();
+        });
+        div.querySelector('.wh-del-btn').addEventListener('click', async () => {
+          await fetch(`/api/webhooks/${encodeURIComponent(wh.id)}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          await loadWebhooks();
+        });
+        box.appendChild(div);
+      }
+    }
+
+    $('webhook-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = $('wh-feedback');
+      fb.textContent = 'Validating URL and generating HMAC secret...';
+      fb.style.color = 'var(--text-muted)';
+      const res = await fetch('/api/webhooks', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          url: $('wh-url').value.trim(),
+          description: $('wh-desc').value.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.textContent = 'Error: ' + (data.error || 'Webhook registration failed');
+        fb.style.color = 'var(--fail)';
+        return;
+      }
+      if (data.signing_secret) {
+        $('webhook-secret-val').textContent = data.signing_secret;
+        $('webhook-secret-box').classList.remove('hidden');
+      }
+      fb.textContent = `Registered webhook ${data.webhook.id}.`;
+      fb.style.color = 'var(--ok)';
+      $('wh-url').value = '';
+      $('wh-desc').value = '';
+      await loadWebhooks();
+    });
+
+    $('refresh-btn').addEventListener('click', () => loadAssets(state.selectedId));
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          resolve(result.includes(',') ? result.split(',')[1] : result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    Promise.all([loadHealth(), loadPubkey(), loadAssets()]);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocFromServer,
+      setDoc,
+      updateDoc,
+      collection,
+      query,
+      where,
+      limit,
+      getDocs,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const OperationType = {
+      CREATE: 'create',
+      UPDATE: 'update',
+      DELETE: 'delete',
+      LIST: 'list',
+      GET: 'get',
+      WRITE: 'write',
+    };
+
+    const signInBtn = document.getElementById('auth-signin-btn');
+    const userWrap = document.getElementById('auth-user-wrap');
+    const userNameEl = document.getElementById('auth-user-name');
+    const syncBtn = document.getElementById('auth-sync-btn');
+    const signOutBtn = document.getElementById('auth-signout-btn');
+
+    try {
+      const cfgRes = await fetch('/firebase-applet-config.json');
+      if (cfgRes.ok) {
+        const firebaseConfig = await cfgRes.json();
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+        const googleProvider = new GoogleAuthProvider();
+
+        function handleFirestoreError(error, operationType, path) {
+          const errInfo = {
+            error: error instanceof Error ? error.message : String(error),
+            authInfo: {
+              userId: auth.currentUser?.uid,
+              email: auth.currentUser?.email,
+              emailVerified: auth.currentUser?.emailVerified,
+              isAnonymous: auth.currentUser?.isAnonymous,
+              tenantId: auth.currentUser?.tenantId,
+              providerInfo: auth.currentUser?.providerData?.map((p) => ({
+                providerId: p.providerId,
+                email: p.email,
+              })) || [],
+            },
+            operationType,
+            path,
+          };
+          console.error('Firestore Error: ', JSON.stringify(errInfo));
+          throw new Error(JSON.stringify(errInfo));
+        }
+
+        async function testConnection() {
+          try {
+            await getDocFromServer(doc(db, 'test', 'connection'));
+          } catch (error) {
+            if (error instanceof Error && error.message.includes('the client is offline')) {
+              console.error('Please check your Firebase configuration.');
+            }
+          }
+        }
+        void testConnection();
+
+        let authReady = false;
+        let currentUser = null;
+
+        async function ensureUserProfile(user) {
+          const path = `users/${user.uid}`;
+          const ref = doc(db, 'users', user.uid);
+          try {
+            const snap = await getDoc(ref);
+            const payload = {
+              uid: user.uid,
+              displayName: (user.displayName || user.email || 'Studio Operator').slice(0, 120),
+              ...(user.email ? { email: user.email.slice(0, 254) } : {}),
+              updatedAt: serverTimestamp(),
+            };
+            if (!snap.exists()) {
+              await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+            } else {
+              await updateDoc(ref, {
+                displayName: payload.displayName,
+                ...(payload.email ? { email: payload.email } : {}),
+                updatedAt: serverTimestamp(),
+              });
+            }
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, path);
+          }
+        }
+
+        function sanitizeForFirestore(value) {
+          if (value === null || value === undefined) return null;
+          if (Array.isArray(value)) return value.map((item) => sanitizeForFirestore(item));
+          if (typeof value === 'object') {
+            const out = {};
+            for (const [k, v] of Object.entries(value)) {
+              if (v !== undefined) out[k] = sanitizeForFirestore(v);
+            }
+            return out;
+          }
+          return value;
+        }
+
+        async function syncManifestToCloud(manifest, transparencyReceipt) {
+          if (!authReady || !currentUser) return;
+          const uid = currentUser.uid;
+          const assetId = manifest?.asset?.asset_id;
+          if (!assetId) return;
+          const docPath = `users/${uid}/manifests/${assetId}`;
+          const ref = doc(db, 'users', uid, 'manifests', assetId);
+          try {
+            const existing = await getDoc(ref);
+            const cleanManifest = sanitizeForFirestore(manifest);
+            if (!existing.exists()) {
+              await setDoc(ref, {
+                assetId,
+                ownerId: uid,
+                fileName: String(manifest.asset.file_name || 'asset').slice(0, 255),
+                assetHash: String(manifest.asset.asset_hash || ''),
+                assetType: manifest.asset.asset_type || 'other',
+                license: String(manifest.rights.license || 'all-rights-reserved').slice(0, 64),
+                rightsStatus: manifest.rights.status || 'declared',
+                creatorId: String(manifest.rights.creator?.creator_id || 'creator').slice(0, 128),
+                parentAssets: (manifest.provenance?.parent_assets || []).slice(0, 20),
+                manifest: cleanManifest,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            } else if (existing.data()?.rightsStatus !== 'disputed') {
+              await updateDoc(ref, {
+                license: String(manifest.rights.license || 'all-rights-reserved').slice(0, 64),
+                rightsStatus: manifest.rights.status || 'declared',
+                manifest: cleanManifest,
+                updatedAt: serverTimestamp(),
+              });
+            }
+
+            if (transparencyReceipt && transparencyReceipt.entry_hash) {
+              const entryId = `LOG-${transparencyReceipt.log_index}`;
+              const tPath = `users/${uid}/transparency/${entryId}`;
+              const tRef = doc(db, 'users', uid, 'transparency', entryId);
+              const tSnap = await getDoc(tRef);
+              if (!tSnap.exists()) {
+                await setDoc(tRef, {
+                  entryId,
+                  ownerId: uid,
+                  assetId,
+                  logIndex: transparencyReceipt.log_index,
+                  eventType: String(transparencyReceipt.event_type || 'registration').slice(0, 64),
+                  manifestSha256: transparencyReceipt.manifest_sha256,
+                  entryHash: transparencyReceipt.entry_hash,
+                  createdAt: serverTimestamp(),
+                }).catch((e) => handleFirestoreError(e, OperationType.CREATE, tPath));
+              }
+            }
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, docPath);
+          }
+        }
+
+        window.__ccCloudSyncManifest = syncManifestToCloud;
+
+        async function syncAllLocalAssetsToCloud() {
+          if (!authReady || !currentUser) return;
+          const uid = currentUser.uid;
+          await ensureUserProfile(currentUser);
+          const listRes = await fetch('/api/assets');
+          if (!listRes.ok) return;
+          const data = await listRes.json();
+          const assets = (data.assets || []).slice(0, 20);
+          for (const item of assets) {
+            const mRes = await fetch(`/api/assets/${encodeURIComponent(item.asset_id)}`);
+            if (mRes.ok) {
+              const manifest = await mRes.json();
+              await syncManifestToCloud(manifest);
+            }
+          }
+          const qPath = `users/${uid}/manifests`;
+          try {
+            const q = query(
+              collection(db, 'users', uid, 'manifests'),
+              where('ownerId', '==', uid),
+              limit(50)
+            );
+            await getDocs(q);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.LIST, qPath);
+          }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          authReady = true;
+          currentUser = user;
+          if (user) {
+            signInBtn.classList.add('hidden');
+            userWrap.classList.remove('hidden');
+            userNameEl.textContent = user.displayName || user.email || user.uid.slice(0, 8);
+            void ensureUserProfile(user);
+          } else {
+            signInBtn.classList.remove('hidden');
+            userWrap.classList.add('hidden');
+            userNameEl.textContent = '';
+          }
+        });
+
+        signInBtn.addEventListener('click', async () => {
+          try {
+            await signInWithPopup(auth, googleProvider);
+          } catch (err) {
+            console.error('Google sign-in cancelled or failed:', err);
+          }
+        });
+
+        syncBtn.addEventListener('click', async () => {
+          syncBtn.disabled = true;
+          syncBtn.textContent = 'Syncing...';
+          try {
+            await syncAllLocalAssetsToCloud();
+            syncBtn.textContent = 'Synced';
+            setTimeout(() => { syncBtn.textContent = 'Sync Cloud'; }, 1800);
+          } catch (err) {
+            syncBtn.textContent = 'Sync Cloud';
+            console.error(err);
+          } finally {
+            syncBtn.disabled = false;
+          }
+        });
+
+        signOutBtn.addEventListener('click', async () => {
+          await signOut(auth);
+        });
+      }
+    } catch {
+      // keep studio console fully functional when offline
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "key-4810056b7a2f14f7": {
+    "key_id": "key-4810056b7a2f14f7",
+    "algorithm": "Ed25519",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAwViIdTXXbBzp5hQml3KrXgKifstyWimixuQsnSOagw0=\n-----END PUBLIC KEY-----\n",
+    "status": "active",
+    "created_at": "2026-12-12T18:36:09Z"
+  }
+}

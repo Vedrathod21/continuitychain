@@ -1,0 +1,26 @@
+{
+  "name": "@continuitychain/sdk",
+  "version": "1.0.0",
+  "description": "TypeScript/Node.js client SDK and offline cryptographic verifier for ContinuityChain AI Cinema Provenance & Rights Ledger",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

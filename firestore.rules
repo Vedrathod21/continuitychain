@@ -1,0 +1,193 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSha256(val) {
+      return val is string && val.size() == 64 && val.matches('^[0-9a-f]{64}$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidParentAssetsList(arr) {
+      return arr is list
+        && arr.size() <= 20
+        && (arr.size() == 0 || (arr[0] is string && isValidId(arr[0])));
+    }
+
+    function isValidManifestDoc(data, userId, assetId) {
+      return data.keys().hasAll([
+          'assetId',
+          'ownerId',
+          'fileName',
+          'assetHash',
+          'assetType',
+          'license',
+          'rightsStatus',
+          'creatorId',
+          'parentAssets',
+          'manifest',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'assetId',
+          'ownerId',
+          'fileName',
+          'assetHash',
+          'assetType',
+          'license',
+          'rightsStatus',
+          'creatorId',
+          'parentAssets',
+          'manifest',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.assetId == assetId
+        && isValidId(data.assetId)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 255
+        && isValidSha256(data.assetHash)
+        && data.assetType in ['image', 'video', 'audio', 'project', 'other']
+        && data.license is string
+        && data.license.size() >= 1
+        && data.license.size() <= 64
+        && data.rightsStatus in ['declared', 'verified', 'licensed', 'disputed', 'unknown']
+        && data.creatorId is string
+        && data.creatorId.size() >= 1
+        && data.creatorId.size() <= 128
+        && isValidParentAssetsList(data.parentAssets)
+        && data.manifest is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransparencyEntry(data, userId, entryId) {
+      return data.keys().hasAll([
+          'entryId',
+          'ownerId',
+          'assetId',
+          'logIndex',
+          'eventType',
+          'manifestSha256',
+          'entryHash',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'entryId',
+          'ownerId',
+          'assetId',
+          'logIndex',
+          'eventType',
+          'manifestSha256',
+          'entryHash',
+          'createdAt'
+        ])
+        && data.entryId == entryId
+        && isValidId(data.entryId)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidId(data.assetId)
+        && data.logIndex is int
+        && data.logIndex >= 0
+        && data.eventType is string
+        && data.eventType.size() >= 1
+        && data.eventType.size() <= 64
+        && isValidSha256(data.manifestSha256)
+        && isValidSha256(data.entryHash)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+
+      match /manifests/{assetId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(assetId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(assetId)
+          && isValidManifestDoc(incoming(), userId, assetId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(assetId)
+          && isValidManifestDoc(incoming(), userId, assetId)
+          && existing().rightsStatus != 'disputed'
+          && incoming().assetId == existing().assetId
+          && incoming().ownerId == existing().ownerId
+          && incoming().assetHash == existing().assetHash
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['license', 'rightsStatus', 'manifest', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(assetId);
+      }
+
+      match /transparency/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidTransparencyEntry(incoming(), userId, entryId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update, delete: if false;
+      }
+    }
+  }
+}

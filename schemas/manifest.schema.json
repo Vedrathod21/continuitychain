@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://continuitychain.example/schemas/manifest-v1.json",
-  "title": "ContinuityChain Signed Manifest v1.0",
+  "$id": "https://continuitychain.example/schemas/manifest-v1.1.json",
+  "title": "ContinuityChain Signed Manifest v1.1",
   "type": "object",
   "required": ["standard", "version", "asset", "rights"],
   "properties": {
@@ -28,6 +28,7 @@
         "model_version": { "type": ["string", "null"] },
         "lora": { "type": "array", "items": { "type": "string" } },
         "prompt": { "type": ["string", "null"] },
+        "negative_prompt": { "type": ["string", "null"] },
         "generation_settings": { "type": "object" },
         "created_at": { "type": "string" }
       }
@@ -44,9 +45,33 @@
             "display_name": { "type": ["string", "null"] }
           }
         },
-        "contributors": { "type": "array" },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["contributor_id", "role"],
+            "properties": {
+              "contributor_id": { "type": "string" },
+              "role": { "type": "string" },
+              "display_name": { "type": ["string", "null"] },
+              "share_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+            }
+          }
+        },
         "license": { "type": "string" },
         "usage_permissions": { "type": "array", "items": { "type": "string" } },
+        "ai_training_policy": { "enum": ["prohibited", "licensed-only", "permitted", "unspecified"] },
+        "consent": {
+          "type": "object",
+          "properties": {
+            "likeness_or_voice_consent": { "type": "boolean" },
+            "consent_holder": { "type": ["string", "null"] },
+            "consent_reference": { "type": ["string", "null"] },
+            "obtained_at": { "type": ["string", "null"] }
+          }
+        },
+        "territory": { "type": "array", "items": { "type": "string" } },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" },
         "status": { "enum": ["declared", "verified", "licensed", "disputed", "unknown"] }
       }
     },
@@ -64,6 +89,52 @@
         "public_key_id": { "type": "string" },
         "value": { "type": "string" },
         "signed_at": { "type": "string" }
+      }
+    },
+    "cosignatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cosigner_id", "role", "public_key_id", "public_key_pem", "value"],
+        "properties": {
+          "cosigner_id": { "type": "string" },
+          "role": { "type": "string" },
+          "statement": { "type": ["string", "null"] },
+          "algorithm": { "const": "Ed25519" },
+          "public_key_id": { "type": "string" },
+          "public_key_pem": { "type": "string" },
+          "value": { "type": "string" },
+          "signed_at": { "type": "string" }
+        }
+      }
+    },
+    "extra": {
+      "type": "object",
+      "properties": {
+        "hash_only_registration": { "type": "boolean" },
+        "perceptual_dhash": { "type": "string" },
+        "prompt_redacted": { "type": "boolean" },
+        "prompt_sha256": { "type": "string" },
+        "prompt_commitment": {
+          "type": "object",
+          "properties": {
+            "algorithm": { "const": "HMAC-SHA256" },
+            "commitment": { "type": "string" },
+            "salt_hint": { "type": "string" }
+          }
+        },
+        "tsa_timestamp": {
+          "type": "object",
+          "properties": {
+            "tsa_url": { "type": "string" },
+            "digest_sha256": { "type": "string" },
+            "pki_status": { "type": "integer" },
+            "status_name": { "type": "string" },
+            "token_sha256": { "type": ["string", "null"] },
+            "gen_time": { "type": ["string", "null"] },
+            "obtained_at": { "type": "string" }
+          }
+        }
       }
     }
   }

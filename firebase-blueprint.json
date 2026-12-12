@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "StudioUserProfile": {
+      "title": "StudioUserProfile",
+      "description": "Authenticated ContinuityChain studio operator profile (PII isolated per user).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "StudioManifest": {
+      "title": "StudioManifest",
+      "description": "Synced ContinuityChain signed asset manifest record owned by a studio user.",
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "assetHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assetType": {
+          "type": "string",
+          "enum": ["image", "video", "audio", "project", "other"]
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rightsStatus": {
+          "type": "string",
+          "enum": ["declared", "verified", "licensed", "disputed", "unknown"]
+        },
+        "creatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parentAssets": {
+          "type": "array"
+        },
+        "manifest": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "assetId",
+        "ownerId",
+        "fileName",
+        "assetHash",
+        "assetType",
+        "license",
+        "rightsStatus",
+        "creatorId",
+        "parentAssets",
+        "manifest",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioTransparencyEntry": {
+      "title": "StudioTransparencyEntry",
+      "description": "Synced append-only transparency log receipt for an owner's registered asset.",
+      "type": "object",
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "logIndex": {
+          "type": "integer"
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "manifestSha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entryHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "entryId",
+        "ownerId",
+        "assetId",
+        "logIndex",
+        "eventType",
+        "manifestSha256",
+        "entryHash",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/StudioUserProfile"
+      },
+      "description": "Private operator profile document (PII restricted to the authenticated owner)."
+    },
+    "/users/{userId}/manifests/{assetId}": {
+      "schema": {
+        "$ref": "#/entities/StudioManifest"
+      },
+      "description": "Studio manifests synced to Firestore for authenticated cross-session persistence."
+    },
+    "/users/{userId}/transparency/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/StudioTransparencyEntry"
+      },
+      "description": "Immutable transparency log receipts synced for the owning studio user."
+    }
+  }
+}

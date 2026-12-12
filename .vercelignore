@@ -1,0 +1,7 @@
+.aistudio/
+AUTHOR/
+docs/
+integrations/
+tests/
+bun.lock
+*.log

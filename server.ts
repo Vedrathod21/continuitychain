@@ -34,10 +34,31 @@ import { WebhookEventTypeSchema, WebhookRegistry } from "./src/continuitychain/w
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const APP_ROOT = fs.existsSync(path.join(__dirname, "public"))
+  ? __dirname
+  : fs.existsSync(path.resolve(__dirname, "..", "public"))
+    ? path.resolve(__dirname, "..")
+    : process.cwd();
+
+function resolveRegistryDir(): string {
+  const configured = (process.env.REGISTRY_DIR || "").trim();
+  if (configured) {
+    return path.resolve(configured);
+  }
+  const seedDir = path.join(APP_ROOT, "demo", "demo_registry");
+  if (process.env.VERCEL) {
+    const tmpRegistryDir = "/tmp/continuitychain_registry";
+    if (!fs.existsSync(path.join(tmpRegistryDir, "index.json")) && fs.existsSync(seedDir)) {
+      fs.cpSync(seedDir, tmpRegistryDir, { recursive: true, force: false });
+    }
+    return tmpRegistryDir;
+  }
+  return seedDir;
+}
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
-const REGISTRY_DIR = process.env.REGISTRY_DIR || path.join(__dirname, "demo", "demo_registry");
+const REGISTRY_DIR = resolveRegistryDir();
 const API_KEY = (process.env.CONTINUITYCHAIN_API_KEY || "").trim();
 
 const kmsEndpoint = (process.env.CONTINUITYCHAIN_KMS_ENDPOINT || "").trim();
@@ -55,10 +76,19 @@ const engine = new ContinuityChainEngine(REGISTRY_DIR, kmsSigner ? { signer: kms
 const webhooks = new WebhookRegistry(REGISTRY_DIR);
 
 const app = express();
+app.set("trust proxy", true);
 app.use(express.json({ limit: "25mb" }));
 
+function getRequestHost(req: Request): string {
+  const forwardedHost = req.header("x-forwarded-host");
+  if (forwardedHost && forwardedHost.trim()) {
+    return forwardedHost.split(",")[0].trim();
+  }
+  return req.headers.host || `localhost:${PORT}`;
+}
+
 app.get("/firebase-applet-config.json", (_req: Request, res: Response) => {
-  const cfgPath = path.join(__dirname, "firebase-applet-config.json");
+  const cfgPath = path.join(APP_ROOT, "firebase-applet-config.json");
   let baseConfig: Record<string, string> = {};
   if (fs.existsSync(cfgPath)) {
     try {
@@ -158,7 +188,7 @@ app.get("/.well-known/continuitychain-keys.json", (req: Request, res: Response) 
   res.json({
     standard: "ContinuityChain",
     version: "1.0",
-    issuer: req.headers.host || `localhost:${PORT}`,
+    issuer: getRequestHost(req),
     active_key_id: engine.keyId,
     keys: engine.listKeys(),
   });
@@ -384,7 +414,7 @@ app.get("/api/assets/:id/rights/compatibility", (req: Request, res: Response) =>
 app.get("/api/assets/:id/bundle", (req: Request, res: Response) => {
   const assetId = String(req.params.id);
   try {
-    const bundle = engine.exportOfflineBundle(assetId, req.headers.host || `localhost:${PORT}`);
+    const bundle = engine.exportOfflineBundle(assetId, getRequestHost(req));
     if (req.query.download === "1") {
       res.setHeader("Content-Disposition", `attachment; filename="${path.basename(assetId)}.bundle.json"`);
     }
@@ -446,7 +476,7 @@ app.get("/api/assets/:id/lineage/graph", (req: Request, res: Response) => {
 app.get("/api/assets/:id/export/c2pa", (req: Request, res: Response) => {
   const assetId = String(req.params.id);
   try {
-    const claim = engine.exportAssetC2paClaim(assetId, req.headers.host || `localhost:${PORT}`);
+    const claim = engine.exportAssetC2paClaim(assetId, getRequestHost(req));
     if (req.query.download === "1") {
       res.setHeader("Content-Disposition", `attachment; filename="${path.basename(assetId)}.c2pa.json"`);
     }
@@ -1108,8 +1138,8 @@ app.get("/api/assets/:id/qr", async (req: Request, res: Response) => {
   const assetId = String(req.params.id);
   try {
     const payload = engine.getPublicVerificationPayload(assetId);
-    const proto = (req.headers["x-forwarded-proto"] as string) || req.protocol || "http";
-    const host = req.headers.host || `localhost:${PORT}`;
+    const proto = (req.header("x-forwarded-proto") || req.protocol || "http").split(",")[0].trim();
+    const host = getRequestHost(req);
     const verificationUrl = `${proto}://${host}/verify/${encodeURIComponent(assetId)}`;
 
     if (req.query.format === "png") {
@@ -1150,7 +1180,7 @@ app.post("/api/verify/batch", (req: Request, res: Response) => {
 
 app.get("/api/audit/report", (req: Request, res: Response) => {
   try {
-    const report = engine.generateComplianceReport(req.headers.host || `localhost:${PORT}`);
+    const report = engine.generateComplianceReport(getRequestHost(req));
     if (req.query.download === "1") {
       res.setHeader("Content-Disposition", 'attachment; filename="continuitychain-compliance-report.json"');
     }
@@ -1207,7 +1237,7 @@ app.delete("/api/webhooks/:id", requireApiKey, (req: Request, res: Response) => 
   res.json({ deleted: true, id: String(req.params.id) });
 });
 
-const publicDir = path.join(__dirname, "public");
+const publicDir = path.join(APP_ROOT, "public");
 app.use(express.static(publicDir));
 
 app.get("/verify/:id", (_req: Request, res: Response) => {
@@ -1218,7 +1248,11 @@ app.get("*", (_req: Request, res: Response) => {
   res.sendFile(path.join(publicDir, "index.html"));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`ContinuityChain server listening on http://${HOST}:${PORT}`);
-  console.log(`Registry directory: ${engine.registryDir} (key_id=${engine.keyId})`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`ContinuityChain server listening on http://${HOST}:${PORT}`);
+    console.log(`Registry directory: ${engine.registryDir} (key_id=${engine.keyId})`);
+  });
+}
+
+export default app;

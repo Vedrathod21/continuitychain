@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "continuitychain_api": {
+      "root": ".",
+      "framework": "express",
+      "entrypoint": "server.ts",
+      "buildCommand": "npm run build",
+      "functions": {
+        "server.ts": {
+          "includeFiles": "{public/**,demo/demo_registry/**,schemas/**}"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "continuitychain_api"
+      }
+    },
+    {
+      "source": "/.well-known/(.*)",
+      "destination": {
+        "service": "continuitychain_api"
+      }
+    },
+    {
+      "source": "/firebase-applet-config.json",
+      "destination": {
+        "service": "continuitychain_api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "continuitychain_api"
+      }
+    }
+  ]
+}

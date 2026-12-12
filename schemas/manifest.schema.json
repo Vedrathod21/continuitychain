@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuitychain.example/schemas/manifest-v1.json",
+  "title": "ContinuityChain Signed Manifest v1.0",
+  "type": "object",
+  "required": ["standard", "version", "asset", "rights"],
+  "properties": {
+    "standard": { "const": "ContinuityChain" },
+    "version": { "type": "string" },
+    "asset": {
+      "type": "object",
+      "required": ["asset_id", "asset_type", "file_name", "hash_algorithm", "asset_hash"],
+      "properties": {
+        "asset_id": { "type": "string", "pattern": "^CC-ASSET-" },
+        "asset_type": { "enum": ["image", "video", "audio", "project", "other"] },
+        "file_name": { "type": "string" },
+        "hash_algorithm": { "const": "SHA-256" },
+        "asset_hash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "mime_type": { "type": ["string", "null"] },
+        "file_size_bytes": { "type": ["integer", "null"] },
+        "registered_at": { "type": "string" }
+      }
+    },
+    "creation": {
+      "type": ["object", "null"],
+      "properties": {
+        "model": { "type": "string" },
+        "model_version": { "type": ["string", "null"] },
+        "lora": { "type": "array", "items": { "type": "string" } },
+        "prompt": { "type": ["string", "null"] },
+        "generation_settings": { "type": "object" },
+        "created_at": { "type": "string" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["creator", "license", "status"],
+      "properties": {
+        "creator": {
+          "type": "object",
+          "required": ["creator_id"],
+          "properties": {
+            "creator_id": { "type": "string" },
+            "display_name": { "type": ["string", "null"] }
+          }
+        },
+        "contributors": { "type": "array" },
+        "license": { "type": "string" },
+        "usage_permissions": { "type": "array", "items": { "type": "string" } },
+        "status": { "enum": ["declared", "verified", "licensed", "disputed", "unknown"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "parent_assets": { "type": "array", "items": { "type": "string" } },
+        "events": { "type": "array" }
+      }
+    },
+    "signature": {
+      "type": ["object", "null"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "public_key_id": { "type": "string" },
+        "value": { "type": "string" },
+        "signed_at": { "type": "string" }
+      }
+    }
+  }
+}

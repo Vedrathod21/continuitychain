@@ -1,0 +1,66 @@
+{
+  "standard": "ContinuityChain",
+  "version": "1.0",
+  "asset": {
+    "asset_id": "CC-ASSET-83815F4B1B14",
+    "asset_type": "other",
+    "file_name": "scene_neon_city.txt",
+    "hash_algorithm": "SHA-256",
+    "asset_hash": "ccb8f08801d92833cd3530fa83c6ffc10d715516bceeaf13b2cd74458f0dd78d",
+    "mime_type": "text/plain",
+    "file_size_bytes": 2520,
+    "registered_at": "2026-12-12T18:06:27Z"
+  },
+  "creation": {
+    "model": "CinematicDiffusion-XL",
+    "model_version": "2.1",
+    "lora": [
+      "neon-noir-v3",
+      "anamorphic-lens"
+    ],
+    "prompt": "Ultra-wide cinematic establishing shot of a rain-soaked neon metropolis at night, volumetric fog, anamorphic bokeh, 35mm film grain",
+    "generation_settings": {
+      "steps": 40,
+      "cfg_scale": 7.0,
+      "sampler": "DPM++ 2M Karras",
+      "seed": 424242,
+      "resolution": "1920x1080"
+    },
+    "created_at": "2026-12-12T18:06:27Z"
+  },
+  "rights": {
+    "creator": {
+      "creator_id": "dynasty-studio-01",
+      "display_name": "Cloud Dynasty Studio"
+    },
+    "contributors": [],
+    "license": "CC-BY-4.0",
+    "ownership_claim": "Declared by creator",
+    "usage_permissions": [
+      "display",
+      "share",
+      "adapt-with-attribution"
+    ],
+    "status": "declared"
+  },
+  "provenance": {
+    "parent_assets": [],
+    "events": [
+      {
+        "event_id": "EVT-874861A0A9",
+        "event_type": "registration",
+        "timestamp": "2026-12-12T18:06:27Z",
+        "actor": "dynasty-studio-01",
+        "description": "Asset registered on ContinuityChain. Hash=ccb8f08801d92833...",
+        "related_assets": []
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "public_key_id": "key-4810056b7a2f14f7",
+    "value": "b75e669e1d23cf3f9e0d2676172164cc76cb7208aeae9a9f72a8dddb3c57ef7ccffd2cfce016f2f9143926499970cfee025b1babd71e8faeed7c4d495613d102",
+    "signed_at": "2026-12-12T18:06:27Z"
+  },
+  "extra": {}
+}

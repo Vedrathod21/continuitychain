@@ -1,0 +1,16 @@
+{
+  "CC-ASSET-83815F4B1B14": {
+    "file_name": "scene_neon_city.txt",
+    "hash": "ccb8f08801d92833cd3530fa83c6ffc10d715516bceeaf13b2cd74458f0dd78d",
+    "registered_at": "2026-12-12T18:06:27Z",
+    "manifest": "CC-ASSET-83815F4B1B14.json",
+    "stored_as": "CC-ASSET-83815F4B1B14_scene_neon_city.txt"
+  },
+  "CC-ASSET-8F2EAB17666B": {
+    "file_name": "scene_derivative.txt",
+    "hash": "8fcd0b22c98d9357a8ecb9b49bf80d95030968e33f0334749cc0a88860da0b98",
+    "registered_at": "2026-12-12T18:06:28Z",
+    "manifest": "CC-ASSET-8F2EAB17666B.json",
+    "stored_as": "CC-ASSET-8F2EAB17666B_scene_derivative.txt"
+  }
+}

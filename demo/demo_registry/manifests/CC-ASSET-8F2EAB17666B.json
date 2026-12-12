@@ -1,0 +1,70 @@
+{
+  "standard": "ContinuityChain",
+  "version": "1.0",
+  "asset": {
+    "asset_id": "CC-ASSET-8F2EAB17666B",
+    "asset_type": "other",
+    "file_name": "scene_derivative.txt",
+    "hash_algorithm": "SHA-256",
+    "asset_hash": "8fcd0b22c98d9357a8ecb9b49bf80d95030968e33f0334749cc0a88860da0b98",
+    "mime_type": "text/plain",
+    "file_size_bytes": 2550,
+    "registered_at": "2026-12-12T18:06:28Z"
+  },
+  "creation": {
+    "model": "CinematicDiffusion-XL",
+    "model_version": "2.1",
+    "lora": [
+      "neon-noir-v3"
+    ],
+    "prompt": "Color-graded derivative of neon city scene, cooler palette",
+    "generation_settings": {},
+    "created_at": "2026-12-12T18:06:28Z"
+  },
+  "rights": {
+    "creator": {
+      "creator_id": "dynasty-studio-01",
+      "display_name": "Cloud Dynasty Studio"
+    },
+    "contributors": [],
+    "license": "CC-BY-4.0",
+    "ownership_claim": "Declared by creator",
+    "usage_permissions": [
+      "display",
+      "share"
+    ],
+    "status": "declared"
+  },
+  "provenance": {
+    "parent_assets": [
+      "CC-ASSET-83815F4B1B14"
+    ],
+    "events": [
+      {
+        "event_id": "EVT-E36FBA5158",
+        "event_type": "registration",
+        "timestamp": "2026-12-12T18:06:28Z",
+        "actor": "dynasty-studio-01",
+        "description": "Asset registered on ContinuityChain. Hash=8fcd0b22c98d9357...",
+        "related_assets": []
+      },
+      {
+        "event_id": "EVT-15E6BCFC3E",
+        "event_type": "derivation",
+        "timestamp": "2026-12-12T18:06:28Z",
+        "actor": "dynasty-studio-01",
+        "description": "Declared parent assets",
+        "related_assets": [
+          "CC-ASSET-83815F4B1B14"
+        ]
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "public_key_id": "key-4810056b7a2f14f7",
+    "value": "7a96c9c36577701fcedf27627c45ed5c52598e2aa1dd71beea1999722980ecc6660666d3d9b172937b0eb80a0dd1ff3ee9377daaa7959c91e560772f6594f002",
+    "signed_at": "2026-12-12T18:06:28Z"
+  },
+  "extra": {}
+}

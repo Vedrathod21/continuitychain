@@ -1,0 +1,27 @@
+{
+  "standard": "ContinuityChain",
+  "version": "1.0",
+  "asset_id": "CC-ASSET-83815F4B1B14",
+  "file_name": "scene_neon_city.txt",
+  "asset_type": "other",
+  "hash_algorithm": "SHA-256",
+  "asset_hash": "ccb8f08801d92833cd3530fa83c6ffc10d715516bceeaf13b2cd74458f0dd78d",
+  "hash_match": true,
+  "signature_valid": true,
+  "overall_status": "VERIFIED_WITH_WARNINGS",
+  "rights_status": "declared",
+  "license": "CC-BY-4.0",
+  "creator_id": "dynasty-studio-01",
+  "creator_name": "Cloud Dynasty Studio",
+  "model": "CinematicDiffusion-XL",
+  "model_version": "2.1",
+  "lora": [
+    "neon-noir-v3",
+    "anamorphic-lens"
+  ],
+  "registered_at": "2026-12-12T18:06:27Z",
+  "warnings": [
+    "Ownership/license is DECLARED only \u2014 not independently verified. Hash proves integrity, not copyright ownership."
+  ],
+  "verification_note": "Hash proves file integrity. Signature proves manifest authenticity. Rights are declared by the registrant and are not independent legal proof of ownership."
+}

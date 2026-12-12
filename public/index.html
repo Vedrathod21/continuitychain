@@ -3,127 +3,495 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContinuityChain — Provenance &amp; Rights Ledger for AI Cinema</title>
-  <meta name="description" content="Provenance &amp; Rights Ledger for AI Cinema — Cloud Dynasty" />
-  <meta property="og:title" content="ContinuityChain" />
-  <meta property="og:description" content="Provenance &amp; Rights Ledger for AI Cinema — Cloud Dynasty" />
+  <title>Cloud Dynasty · ContinuityChain — Provenance &amp; Rights Ledger for AI Cinema</title>
+  <meta name="description" content="Beyond Boundaries, Beyond Time. Provenance &amp; Rights Ledger for AI Cinema by Cloud Dynasty." />
+  <meta property="og:title" content="Cloud Dynasty · ContinuityChain" />
+  <meta property="og:description" content="Built on Vision, United by Purpose, Defined by Infinity. Provenance &amp; Rights Ledger for AI Cinema." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-infinite: #030509;
-      --bg-navy: #0b111e;
-      --bg-card: #101829;
-      --border: #1e293b;
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --blue: #3b82f6;
-      --text-main: #f4f3ef;
-      --text-muted: #94a3b8;
+      /* Core */
+      --cd-black: #030509;
+      --cd-midnight: #080F1D;
+      --cd-surface: #101827;
+
+      /* Typography */
+      --cd-ivory: #F4F3EF;
+      --cd-muted: #929CAB;
+      --cd-silver: #D9E0E8;
+
+      /* Accents */
+      --cd-platinum: #AAB7C8;
+      --cd-gold: #C8A96B;
+      --cd-gold-soft: rgba(200, 169, 107, 0.14);
+      --cd-blue: #315D91;
+      --cd-violet: #6550A0;
+
+      /* Borders */
+      --cd-border: #252F3D;
+      --cd-border-platinum: rgba(170, 183, 200, 0.24);
+
+      /* Fonts */
+      --cd-heading: "Cormorant Garamond", Georgia, serif;
+      --cd-display: "Instrument Serif", Georgia, serif;
+      --cd-body: "Manrope", system-ui, -apple-system, sans-serif;
+      --cd-nav: "Space Grotesk", system-ui, sans-serif;
+      --cd-label: "IBM Plex Mono", monospace;
+
+      /* Semantic Compatibility Aliases */
+      --bg-infinite: var(--cd-black);
+      --bg-navy: var(--cd-midnight);
+      --bg-card: var(--cd-surface);
+      --border: var(--cd-border);
+      --gold: var(--cd-gold);
+      --gold-soft: var(--cd-gold-soft);
+      --blue: var(--cd-blue);
+      --text-main: var(--cd-ivory);
+      --text-muted: var(--cd-muted);
       --ok: #22c55e;
       --warn: #f59e0b;
       --fail: #ef4444;
+
+      /* Layout & Effects */
+      --cd-radius: 14px;
+      --cd-radius-sm: 10px;
+      --cd-section-space: 96px;
+      --cd-container: 1440px;
+      --cd-transition: 360ms cubic-bezier(0.16, 1, 0.3, 1);
+      --cd-fast: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --cd-shadow: 0 20px 60px rgba(0, 0, 0, 0.34);
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #111c33 0%, var(--bg-infinite) 55%);
-      color: var(--text-main);
+      font-family: var(--cd-body);
+      background-color: var(--cd-black);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 78% -10%, rgba(49, 93, 145, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 45% at 12% 18%, rgba(101, 80, 160, 0.11) 0%, transparent 58%),
+        linear-gradient(180deg, var(--cd-black) 0%, var(--cd-midnight) 55%, var(--cd-black) 100%);
+      color: var(--cd-ivory);
       min-height: 100vh;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
-    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    /* Subtle Celestial Depth Overlay */
+    .celestial-field {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 18% 24%, rgba(217, 224, 232, 0.28), transparent),
+        radial-gradient(1px 1px at 72% 16%, rgba(200, 169, 107, 0.28), transparent),
+        radial-gradient(1.5px 1.5px at 84% 48%, rgba(217, 224, 232, 0.2), transparent),
+        radial-gradient(1px 1px at 34% 66%, rgba(170, 183, 200, 0.22), transparent),
+        radial-gradient(1px 1px at 56% 82%, rgba(217, 224, 232, 0.18), transparent);
+      opacity: 0.7;
+    }
+
+    .mono { font-family: var(--cd-label); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--cd-heading); }
+    .display-serif { font-family: var(--cd-display); }
+
+    :focus-visible {
+      outline: 2px solid var(--cd-gold);
+      outline-offset: 2px;
+    }
+
+    /* Celestial Scroll Progress Indicator */
+    .celestial-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 60;
+      background: rgba(170, 183, 200, 0.08);
+      pointer-events: none;
+    }
+    .celestial-progress-bar {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--cd-blue), var(--cd-platinum), var(--cd-gold));
+      transition: transform 80ms linear;
+    }
+
+    /* Transparent Midnight Glass Header (3-Zone Top Bar Contract) */
     header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(3, 5, 9, 0.85);
-      backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
+      background: rgba(3, 5, 9, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(170, 183, 200, 0.14);
     }
     .header-inner {
-      max-width: 1240px;
+      max-width: var(--cd-container);
       margin: 0 auto;
-      padding: 16px 24px;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cd-emblem {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .cd-emblem-ring {
+      transform-origin: 18px 18px;
+      animation: cd-orbit 26s linear infinite;
+    }
+    @keyframes cd-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .brand-wordmark {
+      font-family: var(--cd-heading);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(120deg, var(--cd-ivory) 0%, var(--cd-silver) 60%, var(--cd-platinum) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-family: var(--cd-nav);
+    }
+    .nav-link {
+      position: relative;
+      color: var(--cd-platinum);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 0;
+      transition: color var(--cd-fast);
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cd-platinum), var(--cd-gold), transparent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform var(--cd-transition);
+    }
+    .nav-link:hover {
+      color: var(--cd-ivory);
+    }
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Metallic Gradient Outline & Prestige Buttons */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #D9BC84 0%, var(--cd-gold) 55%, #A7884D 100%);
+      color: var(--cd-black);
+      border: 1px solid rgba(217, 224, 232, 0.28);
+      border-radius: var(--cd-radius-sm);
+      padding: 10px 20px;
+      min-height: 40px;
+      font-family: var(--cd-nav);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform var(--cd-fast), filter var(--cd-fast), box-shadow var(--cd-fast);
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.32) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .btn:hover:not(:disabled)::before {
+      transform: translateX(120%);
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(200, 169, 107, 0.18);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(16, 24, 39, 0.92), rgba(8, 15, 29, 0.96));
+      color: var(--cd-silver);
+      border: 1px solid var(--cd-border-platinum);
+      border-radius: var(--cd-radius-sm);
+      padding: 9px 16px;
+      min-height: 40px;
+      font-family: var(--cd-nav);
+      font-weight: 500;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color var(--cd-fast), color var(--cd-fast), transform var(--cd-fast), background var(--cd-fast);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--cd-gold);
+      color: var(--cd-ivory);
+      transform: translateY(-1px);
+    }
+
+    .key-badge {
+      font-size: 12px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border: 1px solid var(--cd-border-platinum);
+      border-radius: var(--cd-radius-sm);
+      background: rgba(8, 15, 29, 0.85);
+      color: var(--cd-platinum);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color var(--cd-fast), color var(--cd-fast);
+    }
+    .key-badge:hover { border-color: var(--cd-gold); color: var(--cd-ivory); }
+    .key-badge strong { color: var(--cd-gold); }
+
+    /* Hero / 01 · The Entrance */
+    .entrance-section {
+      position: relative;
+      z-index: 1;
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      padding: 72px 28px 44px;
+      border-bottom: 1px solid rgba(170, 183, 200, 0.12);
+    }
+    .entrance-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .cd-kicker {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cd-platinum);
+      margin: 0 0 14px;
+    }
+    .cd-kicker .gold { color: var(--cd-gold); }
+    .entrance-headline {
+      font-family: var(--cd-heading);
+      font-size: clamp(2.5rem, 4.4vw, 4.1rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+      margin: 0 0 18px;
+      text-wrap: balance;
+      background: linear-gradient(135deg, var(--cd-ivory) 0%, var(--cd-silver) 68%, var(--cd-platinum) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .entrance-italic {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      color: var(--cd-gold);
+      font-weight: 400;
+      margin: 0 0 18px;
+    }
+    .entrance-lead {
+      max-width: 64ch;
+      color: var(--cd-silver);
+      font-size: 15.5px;
+      line-height: 1.65;
+      margin: 0 0 26px;
+    }
+    .entrance-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+    .entrance-quote-card {
+      background: linear-gradient(160deg, rgba(16, 24, 39, 0.82) 0%, rgba(8, 15, 29, 0.92) 100%);
+      border: 1px solid var(--cd-border-platinum);
+      border-radius: var(--cd-radius);
+      padding: 28px;
+      box-shadow: var(--cd-shadow);
+    }
+    .entrance-quote-main {
+      font-family: var(--cd-heading);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      color: var(--cd-ivory);
+      margin: 0 0 8px;
+    }
+    .entrance-quote-sub {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--cd-platinum);
+      margin: 0 0 18px;
+    }
+    .entrance-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cd-muted);
+      padding-top: 14px;
+      border-top: 1px solid rgba(170, 183, 200, 0.14);
+    }
+
+    /* Workspace Toolbar & Studio Controls */
+    .workspace-section {
+      position: relative;
+      z-index: 1;
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      padding: 36px 28px 64px;
+    }
+    .workspace-topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: rgba(8, 15, 29, 0.72);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      backdrop-filter: blur(12px);
     }
-    .brand {
+    .workspace-title-group {
       display: flex;
-      align-items: baseline;
-      gap: 12px;
+      flex-direction: column;
+      gap: 2px;
     }
-    .brand h1 {
+    .workspace-eyebrow {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+    }
+    .workspace-heading {
+      font-family: var(--cd-heading);
+      font-size: 24px;
+      font-weight: 600;
       margin: 0;
-      font-size: 28px;
-      letter-spacing: 0.02em;
-      color: var(--gold);
+      color: var(--cd-ivory);
     }
-    .brand span {
-      font-size: 13px;
-      color: var(--text-muted);
+    .workspace-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
-    .key-badge {
-      font-size: 12px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg-navy);
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-    .key-badge strong { color: var(--gold); }
+
     main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 24px;
       display: grid;
       grid-template-columns: 340px 1fr;
       gap: 24px;
-    }
-    @media (max-width: 920px) {
-      main { grid-template-columns: 1fr; }
+      align-items: start;
     }
     .panel {
-      background: var(--bg-navy);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
+      background: rgba(8, 15, 29, 0.78);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--cd-shadow);
     }
     .panel-title {
       margin: 0 0 14px;
-      font-size: 14px;
+      font-family: var(--cd-label);
+      font-size: 11.5px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
+      letter-spacing: 0.16em;
+      color: var(--cd-gold);
     }
     .tabs {
       display: flex;
       gap: 8px;
       margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cd-border);
+      padding-bottom: 14px;
       flex-wrap: wrap;
     }
     .tab-btn {
       background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      color: var(--cd-muted);
+      border: 1px solid transparent;
+      border-radius: var(--cd-radius-sm);
       padding: 8px 14px;
+      min-height: 38px;
+      font-family: var(--cd-nav);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color var(--cd-fast), border-color var(--cd-fast), background var(--cd-fast);
+    }
+    .tab-btn:hover {
+      color: var(--cd-ivory);
+      border-color: var(--cd-border);
     }
     .tab-btn.active {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border-color: var(--gold);
+      background: var(--cd-gold-soft);
+      color: var(--cd-gold);
+      border-color: rgba(200, 169, 107, 0.5);
     }
     .asset-list {
       display: flex;
@@ -131,53 +499,63 @@
       gap: 10px;
     }
     .asset-item {
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      padding: 13px 14px;
+      border-radius: var(--cd-radius-sm);
+      background: rgba(16, 24, 39, 0.78);
+      border: 1px solid var(--cd-border);
       cursor: pointer;
-      transition: border-color 0.15s;
+      transition: border-color var(--cd-fast), transform var(--cd-fast), background var(--cd-fast);
     }
-    .asset-item:hover, .asset-item.selected {
-      border-color: var(--gold);
+    .asset-item:hover {
+      border-color: var(--cd-platinum);
+      transform: translateY(-1px);
+    }
+    .asset-item.selected {
+      border-color: var(--cd-gold);
+      background: rgba(200, 169, 107, 0.08);
     }
     .asset-id {
       font-size: 12px;
-      color: var(--gold);
+      color: var(--cd-gold);
       font-weight: 600;
     }
     .asset-name {
       font-size: 14px;
       font-weight: 600;
       margin: 4px 0;
+      color: var(--cd-ivory);
       word-break: break-word;
     }
     .asset-meta {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--cd-muted);
       display: flex;
       justify-content: space-between;
       gap: 8px;
     }
     .status-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--cd-label);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      border: 1px solid currentColor;
+      white-space: nowrap;
     }
-    .status-VERIFIED { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
-    .status-VERIFIED_WITH_WARNINGS { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-    .status-FAILED, .status-INVALID { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .status-VERIFIED { background: rgba(34, 197, 94, 0.1); color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+    .status-VERIFIED_WITH_WARNINGS { background: rgba(245, 158, 11, 0.1); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .status-FAILED, .status-INVALID { background: rgba(239, 68, 68, 0.1); color: var(--fail); border-color: rgba(239, 68, 68, 0.35); }
     .notice {
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: rgba(212, 175, 55, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      font-size: 12px;
-      color: #e2e8f0;
-      line-height: 1.5;
+      padding: 13px 16px;
+      border-radius: var(--cd-radius-sm);
+      background: rgba(200, 169, 107, 0.07);
+      border: 1px solid rgba(200, 169, 107, 0.28);
+      font-size: 12.5px;
+      color: var(--cd-silver);
+      line-height: 1.55;
       margin-bottom: 16px;
     }
     .grid-2 {
@@ -185,77 +563,64 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
     .field-group { margin-bottom: 12px; }
     label {
       display: block;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--cd-platinum);
       margin-bottom: 5px;
     }
-    input[type="text"], input[type="url"], input[type="search"], select, textarea {
+    input[type="text"], input[type="url"], input[type="search"], input[type="password"], select, textarea {
       width: 100%;
-      padding: 9px 11px;
-      background: var(--bg-infinite);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text-main);
+      padding: 9px 12px;
+      background: rgba(3, 5, 9, 0.85);
+      border: 1px solid var(--cd-border);
+      border-radius: 8px;
+      color: var(--cd-ivory);
       font-family: inherit;
       font-size: 13px;
+      transition: border-color var(--cd-fast);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cd-gold);
     }
     textarea { min-height: 76px; resize: vertical; }
     input[type="file"] {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--cd-muted);
     }
-    .btn {
-      background: var(--gold);
-      color: #030509;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 16px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     pre {
-      background: var(--bg-infinite);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      background: rgba(3, 5, 9, 0.9);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius-sm);
       padding: 14px;
       overflow-x: auto;
       font-size: 12px;
-      line-height: 1.45;
-      color: #cbd5e1;
+      line-height: 1.5;
+      color: var(--cd-silver);
       max-height: 420px;
     }
     .kv-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
     }
     .kv {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
+      background: rgba(16, 24, 39, 0.72);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius-sm);
+      padding: 12px 14px;
     }
-    .kv .k { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
-    .kv .v { font-size: 13px; margin-top: 4px; word-break: break-all; }
+    .kv .k {
+      font-family: var(--cd-label);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--cd-muted);
+      text-transform: uppercase;
+    }
+    .kv .v { font-size: 13px; margin-top: 5px; color: var(--cd-ivory); word-break: break-all; }
     .qr-box {
       display: flex;
       flex-wrap: wrap;
@@ -263,73 +628,422 @@
       margin-top: 12px;
     }
     .qr-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
+      background: rgba(16, 24, 39, 0.72);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius-sm);
+      padding: 16px;
       text-align: center;
       flex: 1 1 220px;
     }
     .qr-card img {
       width: 180px;
       height: 180px;
-      border-radius: 6px;
+      border-radius: 8px;
       background: #fff;
       padding: 6px;
     }
     .hidden { display: none !important; }
     .timeline {
-      border-left: 2px solid var(--border);
-      padding-left: 14px;
+      border-top: 1px solid var(--cd-border);
+      padding-top: 14px;
       margin: 10px 0 18px;
     }
     .timeline-item {
-      margin-bottom: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(37, 47, 61, 0.65);
       font-size: 13px;
     }
-    .timeline-item small { color: var(--text-muted); display: block; }
+    .timeline-item small { color: var(--cd-muted); display: block; margin-top: 2px; }
     .lineage-svg-wrap {
-      background: var(--bg-infinite);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      background: rgba(3, 5, 9, 0.85);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius-sm);
       padding: 12px;
       margin-bottom: 12px;
       overflow-x: auto;
     }
     .lineage-node { cursor: pointer; }
-    .lineage-node:hover rect { stroke: var(--gold); }
+    .lineage-node:hover rect { stroke: var(--cd-gold); }
+
+    /* Seven Pillars of Cloud Dynasty */
+    .pillars-section {
+      position: relative;
+      z-index: 1;
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      padding: 72px 28px 88px;
+      border-top: 1px solid rgba(170, 183, 200, 0.14);
+    }
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 42px;
+    }
+    .section-title {
+      font-family: var(--cd-heading);
+      font-size: clamp(2rem, 3.4vw, 3rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--cd-ivory);
+      text-wrap: balance;
+    }
+    .section-subtitle-italic {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: 20px;
+      color: var(--cd-platinum);
+      margin: 8px 0 0;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .pillar-card {
+      grid-column: span 4;
+      background: linear-gradient(165deg, rgba(16, 24, 39, 0.72) 0%, rgba(8, 15, 29, 0.9) 100%);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--cd-transition), border-color var(--cd-transition);
+    }
+    .pillar-card.pillar-wide { grid-column: span 6; }
+    .pillar-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cd-border-platinum);
+    }
+    .pillar-num {
+      font-family: var(--cd-heading);
+      font-size: 42px;
+      font-weight: 600;
+      line-height: 1;
+      color: rgba(200, 169, 107, 0.72);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pillar-name {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cd-platinum);
+      margin-bottom: 6px;
+    }
+    .pillar-title {
+      font-family: var(--cd-heading);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--cd-ivory);
+      margin: 0 0 8px;
+    }
+    .pillar-desc {
+      font-size: 13.5px;
+      color: var(--cd-muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* 07 · The Light Realm (High-Contrast Eternal Ivory Section) */
+    .light-realm-section {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, var(--cd-ivory) 0%, #EAE8E1 100%);
+      color: var(--cd-black);
+      padding: 96px 28px;
+      border-top: 1px solid rgba(170, 183, 200, 0.35);
+      border-bottom: 1px solid rgba(170, 183, 200, 0.35);
+    }
+    .light-realm-inner {
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .light-realm-kicker {
+      font-family: var(--cd-label);
+      font-size: 11.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cd-blue);
+      margin: 0 0 18px;
+    }
+    .light-realm-headline {
+      font-family: var(--cd-heading);
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.08;
+      color: var(--cd-black);
+      margin: 0 0 18px;
+      text-wrap: balance;
+    }
+    .light-realm-headline em {
+      font-family: var(--cd-display);
+      font-style: italic;
+      color: var(--cd-midnight);
+    }
+    .light-realm-copy {
+      max-width: 52ch;
+      font-size: 16px;
+      color: #252F3D;
+      margin: 0 0 28px;
+    }
+    .light-realm-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: var(--cd-radius-sm);
+      border: 1px solid var(--cd-midnight);
+      color: var(--cd-black);
+      text-decoration: none;
+      font-family: var(--cd-nav);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background var(--cd-fast), color var(--cd-fast), transform var(--cd-fast);
+    }
+    .light-realm-cta:hover {
+      background: var(--cd-midnight);
+      color: var(--cd-ivory);
+      transform: translateY(-1px);
+    }
+    .light-realm-tokens {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(37, 47, 61, 0.16);
+      border-radius: var(--cd-radius);
+      padding: 26px;
+    }
+    .palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(37, 47, 61, 0.1);
+      font-size: 13px;
+    }
+    .palette-row:last-child { border-bottom: none; }
+    .swatch {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(3, 5, 9, 0.2);
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    /* 08 · The Dynasty Manifesto & Monumental Footer */
+    .manifesto-section {
+      position: relative;
+      z-index: 1;
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      padding: 88px 28px 64px;
+      text-align: center;
+    }
+    .manifesto-title {
+      font-family: var(--cd-heading);
+      font-size: clamp(2.2rem, 4.2vw, 3.8rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin: 0 0 12px;
+      color: var(--cd-ivory);
+    }
+    .manifesto-sub {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: 24px;
+      color: var(--cd-gold);
+      margin: 0 0 22px;
+    }
+    .manifesto-signature {
+      font-family: var(--cd-label);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cd-platinum);
+      margin: 0 0 32px;
+    }
+    .manifesto-lines {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+      text-align: left;
+    }
+    .manifesto-line-card {
+      padding: 18px 20px;
+      border-radius: var(--cd-radius-sm);
+      background: rgba(8, 15, 29, 0.65);
+      border: 1px solid var(--cd-border);
+      font-family: var(--cd-heading);
+      font-size: 20px;
+      color: var(--cd-silver);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(170, 183, 200, 0.14);
+      background: var(--cd-black);
+      padding: 56px 28px 40px;
+    }
+    .footer-inner {
+      max-width: var(--cd-container);
+      margin: 0 auto;
+    }
+    .footer-monumental {
+      font-family: var(--cd-heading);
+      font-size: clamp(2.6rem, 7vw, 6.2rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 0.96;
+      text-align: center;
+      margin: 0 0 32px;
+      background: linear-gradient(180deg, var(--cd-silver) 0%, rgba(170, 183, 200, 0.28) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--cd-border);
+      font-size: 12.5px;
+      color: var(--cd-muted);
+    }
+
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+      .entrance-grid, .light-realm-inner { grid-template-columns: 1fr; }
+      .pillar-card, .pillar-card.pillar-wide { grid-column: span 6; }
+      .manifesto-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .header-inner { padding: 12px 18px; gap: 12px; }
+      .entrance-section, .workspace-section, .pillars-section, .manifesto-section { padding-left: 18px; padding-right: 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .pillar-card, .pillar-card.pillar-wide { grid-column: span 12; }
+      .manifesto-lines { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cd-emblem-ring { animation: none; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="celestial-field" aria-hidden="true"></div>
+  <div class="celestial-progress" aria-hidden="true">
+    <div id="celestial-progress-bar" class="celestial-progress-bar"></div>
+  </div>
+
   <header>
     <div class="header-inner">
-      <div class="brand">
-        <h1 class="serif">ContinuityChain</h1>
-        <span>Provenance &amp; Rights Ledger for AI Cinema · Cloud Dynasty</span>
+      <a href="#entrance" class="brand" aria-label="Cloud Dynasty Home">
+        <svg class="cd-emblem" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" stroke="rgba(170,183,200,0.28)" stroke-width="1" />
+          <g class="cd-emblem-ring">
+            <circle cx="18" cy="18" r="11.5" stroke="#C8A96B" stroke-width="1" stroke-dasharray="18 8 4 8" />
+          </g>
+          <path d="M10.5 20.5C11.8 16.5 14.7 14 18 14C21.3 14 24.2 16.5 25.5 20.5" stroke="#D9E0E8" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M18 8.5L20.4 13.4L18 18L15.6 13.4L18 8.5Z" stroke="#C8A96B" stroke-width="1.2" />
+          <circle cx="18" cy="21.5" r="1.5" fill="#D9E0E8" />
+        </svg>
+        <span class="brand-wordmark">Cloud Dynasty</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#entrance" class="nav-link">The Entrance</a>
+        <a href="#ledger" class="nav-link">ContinuityChain</a>
+        <a href="#pillars" class="nav-link">Seven Pillars</a>
+        <a href="#light-realm" class="nav-link">Light Realm</a>
+        <a href="#manifesto" class="nav-link">Manifesto</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#ledger" class="btn" style="text-decoration:none;">Enter the Ledger</a>
       </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div id="api-key-wrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
-          <input id="api-key-input" type="password" placeholder="Registry API Key" style="width:170px; padding:6px 10px; background:var(--bg-navy); border:1px solid var(--border); border-radius:6px; color:var(--text-main); font-size:12px;" />
+    </div>
+  </header>
+
+  <section id="entrance" class="entrance-section">
+    <div class="entrance-grid">
+      <div>
+        <p class="cd-kicker"><span class="gold">01 · The Entrance</span> · ContinuityChain AI Cinema Ledger</p>
+        <h1 class="entrance-headline">ContinuityChain Provenance &amp; Rights Ledger</h1>
+        <p class="entrance-italic">Beyond Boundaries. Beyond Time.</p>
+        <p class="entrance-lead">
+          Cryptographic SHA-256 content integrity, Ed25519 manifest signatures, multi-hop lineage graphs, and C2PA rights governance engineered under the Cloud Dynasty digital sovereignty standard.
+        </p>
+        <div class="entrance-cta-row">
+          <a href="#ledger" class="btn" style="text-decoration:none;">Inspect Registry Ledger</a>
+          <a href="#pillars" class="btn-secondary" style="text-decoration:none;">Explore the Seven Pillars</a>
         </div>
-        <button id="auth-signin-btn" class="btn-secondary" type="button" style="font-size:12px; padding:6px 10px;">Studio Sign-In</button>
-        <div id="auth-user-wrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
-          <span id="auth-user-name" class="mono" style="font-size:12px; color:var(--gold);"></span>
-          <button id="auth-sync-btn" class="btn-secondary" type="button" style="font-size:11px; padding:5px 9px;">Sync Cloud</button>
-          <button id="auth-signout-btn" class="btn-secondary" type="button" style="font-size:11px; padding:5px 9px;">Sign Out</button>
+      </div>
+
+      <aside class="entrance-quote-card" aria-label="Founding Philosophy">
+        <p class="entrance-quote-main">WE WERE NEVER MADE TO FIT THE SKY.</p>
+        <p class="entrance-quote-sub">We were made to redefine infinity.</p>
+        <div class="entrance-meta-line">
+          <span>Cloud Dynasty</span>
+          <span aria-hidden="true">·</span>
+          <span>Founding Philosophy</span>
+          <span aria-hidden="true">·</span>
+          <span>Eternal × Celestial</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="ledger" class="workspace-section">
+    <div class="workspace-topbar">
+      <div class="workspace-title-group">
+        <span class="workspace-eyebrow">ContinuityChain · Sovereign Studio Console</span>
+        <h2 class="workspace-heading">Provenance &amp; Rights Registry</h2>
+      </div>
+      <div class="workspace-controls">
+        <div id="api-key-wrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
+          <input id="api-key-input" type="password" placeholder="Registry API Key" style="width:170px; padding:7px 10px; font-size:12px;" />
+        </div>
+        <button id="auth-signin-btn" class="btn-secondary" type="button">Studio Sign-In</button>
+        <div id="auth-user-wrap" class="hidden" style="display:flex; align-items:center; gap:8px;">
+          <span id="auth-user-name" class="mono" style="font-size:12px; color:var(--cd-gold);"></span>
+          <button id="auth-sync-btn" class="btn-secondary" type="button">Sync Cloud</button>
+          <button id="auth-signout-btn" class="btn-secondary" type="button">Sign Out</button>
         </div>
         <button id="pubkey-btn" class="key-badge mono" type="button" title="Inspect Registry Ed25519 Public Key">
           Key ID: <strong id="key-id-label">loading...</strong>
         </button>
       </div>
     </div>
-  </header>
 
-  <main>
-    <section class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 class="panel-title" style="margin:0;">Registry Ledger</h2>
-        <button id="refresh-btn" class="btn-secondary" type="button">Refresh</button>
-      </div>
+    <main>
+      <section class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 class="panel-title" style="margin:0;">Registry Ledger</h2>
+          <button id="refresh-btn" class="btn-secondary" type="button">Refresh</button>
+        </div>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
         <input id="asset-search" type="search" placeholder="Search ID, file, model..." style="flex:1; padding:7px 10px; font-size:12px;" />
         <select id="asset-filter" style="width:110px; padding:7px 8px; font-size:12px;">
@@ -813,8 +1527,148 @@
       </div>
     </section>
   </main>
+  </section>
+
+  <section id="pillars" class="pillars-section">
+    <div class="section-header-row">
+      <div>
+        <p class="cd-kicker"><span class="gold">Architectural Framework</span> · Eternal Luxury × Celestial Futurism</p>
+        <h2 class="section-title">The Seven Pillars of Cloud Dynasty</h2>
+        <p class="section-subtitle-italic">Royal in presence. Futuristic in execution. Eternal in identity.</p>
+      </div>
+      <div class="mono" style="font-size:12px; color:var(--cd-platinum);">
+        Infinite Possibilities · One Eternal Dynasty
+      </div>
+    </div>
+
+    <div class="pillars-grid">
+      <article class="pillar-card pillar-wide">
+        <div>
+          <div class="pillar-num">01</div>
+          <div class="pillar-name">The Entrance</div>
+          <h3 class="pillar-title">The Dynasty Begins</h3>
+          <p class="pillar-desc">Signature identity, sovereign framing, and a deliberate entrance engineered without clutter or transient trends.</p>
+        </div>
+      </article>
+      <article class="pillar-card pillar-wide">
+        <div>
+          <div class="pillar-num">02</div>
+          <div class="pillar-name">The Identity</div>
+          <h3 class="pillar-title">The DNA of a Dynasty</h3>
+          <p class="pillar-desc">Built on four timeless pillars — Eternal, Celestial, Sovereign, and Intelligent — uniting prestige with precision.</p>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div>
+          <div class="pillar-num">03</div>
+          <div class="pillar-name">The Empire</div>
+          <h3 class="pillar-title">The Ecosystem</h3>
+          <p class="pillar-desc">Interconnected platforms, cryptographic ledgers, and digital ventures governed by one unified design constitution.</p>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div>
+          <div class="pillar-num">04</div>
+          <div class="pillar-name">The Creation</div>
+          <h3 class="pillar-title">Ideas Into Reality</h3>
+          <p class="pillar-desc">From generative cinema workflows to verified Ed25519 manifests, execution turns vision into enduring proof.</p>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div>
+          <div class="pillar-num">05</div>
+          <div class="pillar-name">The Vision</div>
+          <h3 class="pillar-title">Beyond the Horizon</h3>
+          <p class="pillar-desc">Long-horizon digital sovereignty, federated studio trust, and creative freedom without artificial ceilings.</p>
+        </div>
+      </article>
+      <article class="pillar-card pillar-wide">
+        <div>
+          <div class="pillar-num">06</div>
+          <div class="pillar-name">The Legacy</div>
+          <h3 class="pillar-title">Stories That Remain</h3>
+          <p class="pillar-desc">Append-only transparency logs, RFC 3161 timestamps, and multi-party co-signatures preserving creative lineage across time.</p>
+        </div>
+      </article>
+      <article class="pillar-card pillar-wide">
+        <div>
+          <div class="pillar-num">07</div>
+          <div class="pillar-name">The Connection</div>
+          <h3 class="pillar-title">Enter the Dynasty</h3>
+          <p class="pillar-desc">Federated key discovery, studio partnerships, and open verification portals connecting creators and institutions.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="light-realm" class="light-realm-section">
+    <div class="light-realm-inner">
+      <div>
+        <p class="light-realm-kicker">A Different Dimension · 05</p>
+        <h2 class="light-realm-headline">
+          Not everything extraordinary lives in darkness. <em>Some things are born in light.</em>
+        </h2>
+        <p class="light-realm-copy">
+          A space dedicated to clarity, imagination, and the limitless possibilities of creation — balancing deep celestial contrast with Eternal Ivory precision.
+        </p>
+        <a href="#manifesto" class="light-realm-cta">Discover the Vision ↗</a>
+      </div>
+
+      <div class="light-realm-tokens" aria-label="Celestial Sovereignty Palette">
+        <div class="mono" style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#315D91; margin-bottom:12px;">
+          Celestial Sovereignty Palette
+        </div>
+        <div class="palette-row"><span><span class="swatch" style="background:#030509;"></span>Infinite Black</span><span class="mono">#030509</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#080F1D;"></span>Midnight Navy</span><span class="mono">#080F1D</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#D9E0E8;"></span>Cloud Silver</span><span class="mono">#D9E0E8</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#F4F3EF;"></span>Eternal Ivory</span><span class="mono">#F4F3EF</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#AAB7C8;"></span>Royal Platinum</span><span class="mono">#AAB7C8</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#C8A96B;"></span>Dynasty Gold</span><span class="mono">#C8A96B</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#315D91;"></span>Cosmic Blue</span><span class="mono">#315D91</span></div>
+        <div class="palette-row"><span><span class="swatch" style="background:#6550A0;"></span>Nebula Violet</span><span class="mono">#6550A0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manifesto" class="manifesto-section">
+    <p class="cd-kicker"><span class="gold">08 · The Brand Signature</span> · The Dynasty Manifesto</p>
+    <h2 class="manifesto-title">CLOUD DYNASTY</h2>
+    <p class="manifesto-sub">Beyond Boundaries. Beyond Time.</p>
+    <p class="manifesto-signature">Built on Vision. United by Purpose. Defined by Infinity.</p>
+
+    <div class="manifesto-lines">
+      <div class="manifesto-line-card">The Future Has No Ceiling.</div>
+      <div class="manifesto-line-card">An Empire of Infinite Possibilities.</div>
+      <div class="manifesto-line-card">Where Vision Becomes Legacy.</div>
+      <div class="manifesto-line-card">Born Beyond the Ordinary.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-monumental">Cloud Dynasty</div>
+      <div class="footer-meta">
+        <span>Cloud Dynasty — Beyond Boundaries. Beyond Time.</span>
+        <span class="mono">ContinuityChain · Provenance &amp; Rights Ledger for AI Cinema</span>
+      </div>
+    </div>
+  </footer>
 
   <script>
+    (function initCelestialProgress() {
+      const bar = document.getElementById('celestial-progress-bar');
+      if (!bar) return;
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        bar.style.transform = `scaleX(${ratio})`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress, { passive: true });
+      updateProgress();
+    })();
+
     const HASH_ONLY_AUTO_BYTES = 2 * 1024 * 1024;
     const state = {
       assets: [],

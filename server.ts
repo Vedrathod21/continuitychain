@@ -59,11 +59,42 @@ app.use(express.json({ limit: "25mb" }));
 
 app.get("/firebase-applet-config.json", (_req: Request, res: Response) => {
   const cfgPath = path.join(__dirname, "firebase-applet-config.json");
-  if (!fs.existsSync(cfgPath)) {
+  let baseConfig: Record<string, string> = {};
+  if (fs.existsSync(cfgPath)) {
+    try {
+      baseConfig = JSON.parse(fs.readFileSync(cfgPath, "utf-8")) as Record<string, string>;
+    } catch {
+      baseConfig = {};
+    }
+  }
+
+  const envConfig: Record<string, string | undefined> = {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    appId: process.env.FIREBASE_APP_ID,
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+    firestoreDatabaseId: process.env.FIREBASE_FIRESTORE_DATABASE_ID,
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+    measurementId: process.env.FIREBASE_MEASUREMENT_ID,
+    oAuthClientId: process.env.FIREBASE_OAUTH_CLIENT_ID,
+    recaptchaSiteKey: process.env.FIREBASE_RECAPTCHA_SITE_KEY,
+  };
+
+  const merged: Record<string, string> = { ...baseConfig };
+  for (const [key, val] of Object.entries(envConfig)) {
+    if (typeof val === "string" && val.trim()) {
+      merged[key] = val.trim();
+    }
+  }
+
+  if (!merged.apiKey || !merged.projectId) {
     res.status(404).json({ error: "Firebase configuration not provisioned" });
     return;
   }
-  res.type("application/json").send(fs.readFileSync(cfgPath, "utf-8"));
+
+  res.setHeader("Cache-Control", "no-store");
+  res.json(merged);
 });
 
 function safeEqualString(a: string, b: string): boolean {

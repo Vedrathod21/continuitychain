@@ -4,6 +4,9 @@
   "description": "Provenance & Rights Ledger for AI Cinema — Cloud Dynasty",
   "type": "module",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "tsx server.ts",
     "cli": "tsx src/cli.ts",
